@@ -1,62 +1,43 @@
-console.log('[DEBUG] combat.js loaded v=232');
+console.log('[DEBUG] combat.js loaded v=234');
 
-import { gameState } from './state.js?v=232';
-import { removeExpedition } from './game.js?v=232';
-import { syncExpeditionToFirebase, removeExpeditionFromFirebase } from './multiplayer.js?v=232';
+import * as C from './config.js?v=234';
+import { gameState } from './state.js?v=234';
+import { getArmyByHandle } from './armies.js?v=234';
 
 /**
- * Zpracovává bitvy mezi dvěma expedicemi. 
- * KLIČOVÉ V201: Výpočty poškození a sync do sítě dělá POUZE Hostitel.
+ * Boj podle délky fronty. Vstupem jsou dotykové hrany ze stepArmies():
+ * [handleA, handleB, váha, ...] - každá hrana znamená "buňka armády A sousedí s buňkou armády B".
+ * Ztráty rostou s délkou fronty (úzký průsmyk = malé ztráty, obklíčení = velké) a větší armáda
+ * ztrácí méně (COMBAT_MASS_EXPONENT).
+ * KLÍČOVÉ V201: Výpočty poškození dělá POUZE Hostitel (nebo lokální hra).
+ * Vrací seznam padlých expedic [{ playerId, exp }], odstranění a síť řeší game.js.
  */
-export function handleCombatBetweenExpeditions(p1Id) {
-    const p1 = gameState.players[p1Id];
-    if (!p1) return;
+export function resolveFrontCombat(fronts, dt) {
+    const dead = [];
+    if (fronts.length === 0) return dead;
+    if (gameState.currentLobbyId && !gameState.isHost) return dead;
 
-    for (const p2Id in gameState.players) {
-        if (p1Id === p2Id) continue;
-        const p2 = gameState.players[p2Id];
+    const damage = new Map(); // exp -> ztráta v tomto kroku
 
-        p1.activeExpeditions.forEach(e1 => {
-            if (e1.unitsLeft <= 0) return; // Mrtví nebojují
-            p2.activeExpeditions.forEach(e2 => {
-                if (e2.unitsLeft <= 0) return; // Obrana proti Ghostům
-                const e1X = e1.startX + (e1.targetX - e1.startX) * e1.progress;
-                const e1Y = e1.startY + (e1.targetY - e1.startY) * e1.progress;
-                const e2X = e2.startX + (e2.targetX - e2.startX) * e2.progress;
-                const e2Y = e2.startY + (e2.targetY - e2.startY) * e2.progress;
+    for (let i = 0; i < fronts.length; i += 3) {
+        const me = getArmyByHandle(fronts[i]);
+        const enemy = getArmyByHandle(fronts[i + 1]);
+        if (!me || !enemy || me.unitsLeft <= 0 || enemy.unitsLeft <= 0) continue;
 
-                const dist = Math.hypot(e1X - e2X, e1Y - e2Y);
+        const myMass = Math.pow(me.unitsLeft, C.COMBAT_MASS_EXPONENT);
+        const enemyMass = Math.pow(enemy.unitsLeft, C.COMBAT_MASS_EXPONENT);
+        const massFactor = 2 * enemyMass / (myMass + enemyMass);
 
-                if (dist < 1.5) { // Dosah boje
-                    const cell = gameState.gameBoard[Math.round(e1Y)]?.[Math.round(e1X)];
-                    const terrainWidth = (cell?.terrain === 'forest') ? 0.2 : 1.0;
-
-                    // --- V201 HOST AUTHORITY ---
-                    // Pouze pokud jsem Host (zakladatel lobby nebo local mode) provádím matematiku a sync
-                    if (gameState.isHost || !gameState.currentLobbyId) {
-                        const baseLoss = 2 * terrainWidth;
-                        e1.unitsLeft -= baseLoss;
-                        e2.unitsLeft -= baseLoss;
-
-                        if (e1.unitsLeft <= 0) {
-                            removeExpedition(p1Id, e1.id);
-                            if (gameState.currentLobbyId) removeExpeditionFromFirebase(p1Id, e1.id);
-                        }
-                        if (e2.unitsLeft <= 0) {
-                            removeExpedition(p2Id, e2.id);
-                            if (gameState.currentLobbyId) removeExpeditionFromFirebase(p2Id, e2.id);
-                        }
-
-                        // Host odešle update OBOU zasažených expedic jen pokud neumřely
-                        if (gameState.currentLobbyId) {
-                            if (e1.unitsLeft > 0) syncExpeditionToFirebase(p1Id, e1);
-                            if (e2.unitsLeft > 0) syncExpeditionToFirebase(p2Id, e2);
-                        }
-                    }
-
-                    gameState.needsRedraw = true;
-                }
-            });
-        });
+        const loss = C.COMBAT_DAMAGE_PER_CONTACT * fronts[i + 2] * massFactor * dt;
+        damage.set(me, (damage.get(me) || 0) + loss);
     }
+
+    damage.forEach((loss, exp) => {
+        exp.unitsLeft -= loss;
+        exp.unitsDirty = true; // game.js pošle do sítě jednou za sekundu, ne 10x
+        if (exp.unitsLeft <= 0) dead.push({ playerId: exp.ownerId, exp });
+    });
+
+    if (damage.size > 0) gameState.needsRedraw = true;
+    return dead;
 }

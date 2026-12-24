@@ -1,11 +1,11 @@
-import { db } from './firebase-config.js?v=232';
+import { db } from './firebase-config.js?v=234';
 import { ref, set, push, onValue, onDisconnect, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
-import { initGame } from './modules/game.js?v=232';
-import { attachEventListeners } from './modules/input.js?v=232';
+import { initGame } from './modules/game.js?v=234';
+import { attachEventListeners } from './modules/input.js?v=234';
 
 window.attachEventListeners = attachEventListeners;
 
-import { gameState } from './modules/state.js?v=232';
+import { gameState } from './modules/state.js?v=234';
 
 export let playerFirebaseRef = null;
 
@@ -253,8 +253,11 @@ async function startGameLocally() {
         const me = 'local_player';
         gameState.myPlayerId = me;
         gameState.isHost = true;
+        // v233: Lokální hra má skutečného AI soupeře (dřív byl na mapě jen hráč sám)
+        const nick = document.getElementById('player-nickname')?.value.trim();
         playersData = {
-            [me]: { name: "Lokální Hráč", ready: true }
+            [me]: { name: nick || "Lokální Hráč", ready: true },
+            ai_1: { name: "AI Soupeř", ready: true }
         };
     }
 

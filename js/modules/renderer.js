@@ -1,92 +1,111 @@
-console.log('[DEBUG] renderer.js loaded v=232');
+console.log('[DEBUG] renderer.js loaded v=234');
 
-import { ui } from './ui.js?v=232';
-import { gameState, viewportState } from './state.js?v=232';
-import * as C from './config.js?v=232';
-const { GRID_SIZE, CELL_SIZE, GAP_SIZE, CELL_COLORS, STRUCTURE_ICONS, UNIT_PIXEL_SIZE, UNIT_SPREAD } = C;
+import { gameState, viewportState } from './state.js?v=234';
+import * as C from './config.js?v=234';
+import * as G from './grid.js?v=234';
+import { allArmies } from './armies.js?v=234';
+const { GRID_SIZE, CELL_SIZE, GAP_SIZE, CELL_COLORS, STRUCTURE_ICONS } = C;
 
-let bgCanvasCache = null;
-let fogCanvasCache = null;
-let bgCtx = null;
-let fogCtx = null;
+const N = G.N;
+
+// v233: Mapa i armády jsou textury 400x400 (1 buňka = 1 pixel), které se při kreslení jen zvětší.
+// Dřívější cache 4400x4400 px (2x) zabírala ~150 MB. Změna buňky = zápis jednoho pixelu.
+let mapCanvas = null, mapCtx = null, mapImage = null, map32 = null;
+let armyCanvas = null, armyCtx = null, armyImage = null, army32 = null;
+let dirtyMinX = N, dirtyMinY = N, dirtyMaxX = -1, dirtyMaxY = -1;
+
+// '#rrggbb' -> 32bit pixel pro ImageData (little-endian: ABGR)
+function hexToPixel(hex) {
+    let h = hex.replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    return ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+}
+
+const PIXEL_HIDDEN = hexToPixel(CELL_COLORS['hidden']);
+const PIXEL_TERRAIN = [hexToPixel(CELL_COLORS['none']), hexToPixel(CELL_COLORS['forest']), hexToPixel(CELL_COLORS['road'])];
+
+function cellPixel(idx, myBit) {
+    return (G.visible[idx] & myBit) ? PIXEL_TERRAIN[G.terrain[idx]] : PIXEL_HIDDEN;
+}
 
 export function initRendererCache() {
-    console.log('[RENDERER] Generuji Offscreen Cache mapy (Očekávejte drobný initial lag)...');
-    const fullSize = C.GRID_SIZE * (C.CELL_SIZE + C.GAP_SIZE);
-    
-    bgCanvasCache = document.createElement('canvas');
-    bgCanvasCache.width = fullSize;
-    bgCanvasCache.height = fullSize;
-    bgCtx = bgCanvasCache.getContext('2d', { alpha: false }); 
-    
-    // Default podklad (černá vrstva vytvoří přirozené Gaps/spáry mezi buňkami)
-    bgCtx.fillStyle = '#000';
-    bgCtx.fillRect(0, 0, fullSize, fullSize);
-    
-    fogCanvasCache = document.createElement('canvas');
-    fogCanvasCache.width = fullSize;
-    fogCanvasCache.height = fullSize;
-    fogCtx = fogCanvasCache.getContext('2d');
-    
-    // Kompletně černá mlha na startu
-    fogCtx.fillStyle = C.CELL_COLORS['hidden'];
-    fogCtx.fillRect(0, 0, fullSize, fullSize);
+    mapCanvas = document.createElement('canvas');
+    mapCanvas.width = N;
+    mapCanvas.height = N;
+    mapCtx = mapCanvas.getContext('2d', { alpha: false });
+    mapImage = mapCtx.createImageData(N, N);
+    map32 = new Uint32Array(mapImage.data.buffer);
 
-    const fullCellSize = C.CELL_SIZE + C.GAP_SIZE;
-    
-    for (let y = 0; y < C.GRID_SIZE; y++) {
-        for (let x = 0; x < C.GRID_SIZE; x++) {
-            const cell = gameState.gameBoard[y][x];
-            
-            // Vykreslení úplně všech terénů na černý podklad (zachová 1px Grid Gaps)
-            bgCtx.fillStyle = C.CELL_COLORS[cell.terrain] || '#3d9440';
-            bgCtx.fillRect(x * fullCellSize, y * fullCellSize, C.CELL_SIZE, C.CELL_SIZE);
-            
-            // Prvotní odhalení mlhy
-            if (cell.visibleTo.includes(gameState.myPlayerId)) {
-                fogCtx.clearRect(x * fullCellSize, y * fullCellSize, fullCellSize, fullCellSize);
-            }
+    armyCanvas = document.createElement('canvas');
+    armyCanvas.width = N;
+    armyCanvas.height = N;
+    armyCtx = armyCanvas.getContext('2d');
+    armyImage = armyCtx.createImageData(N, N);
+    army32 = new Uint32Array(armyImage.data.buffer);
+
+    const myBit = G.playerBit(gameState.myPlayerId);
+    for (let i = 0; i < N * N; i++) map32[i] = cellPixel(i, myBit);
+    mapCtx.putImageData(mapImage, 0, 0);
+    dirtyMinX = N; dirtyMinY = N; dirtyMaxX = -1; dirtyMaxY = -1;
+
+    G.setDirtyListener(markCellDirty);
+    console.log('[RENDERER] Textura mapy 400x400 vygenerována.');
+}
+
+function markCellDirty(x, y) {
+    if (!map32) return;
+    map32[y * N + x] = cellPixel(y * N + x, G.playerBit(gameState.myPlayerId));
+    if (x < dirtyMinX) dirtyMinX = x;
+    if (y < dirtyMinY) dirtyMinY = y;
+    if (x > dirtyMaxX) dirtyMaxX = x;
+    if (y > dirtyMaxY) dirtyMaxY = y;
+}
+
+function flushMapTexture() {
+    if (dirtyMaxX < 0) return;
+    const w = dirtyMaxX - dirtyMinX + 1, h = dirtyMaxY - dirtyMinY + 1;
+    mapCtx.putImageData(mapImage, 0, 0, dirtyMinX, dirtyMinY, w, h);
+    dirtyMinX = N; dirtyMinY = N; dirtyMaxX = -1; dirtyMaxY = -1;
+}
+
+// Volá game.js po každém kroku simulace armád. Cizí armáda je vidět jen na odkrytých buňkách.
+export function rebuildArmyTexture() {
+    if (!army32) return;
+    army32.fill(0);
+    const myBit = G.playerBit(gameState.myPlayerId);
+    const armies = allArmies();
+
+    for (let h = 0; h < armies.length; h++) {
+        const exp = armies[h];
+        if (!exp || exp.cells.length === 0) continue;
+        const player = gameState.players[exp.ownerId];
+        if (!player) continue;
+        const pixel = hexToPixel(player.color);
+        const isMine = exp.ownerId === gameState.myPlayerId;
+        const cells = exp.cells;
+        for (let i = 0; i < cells.length; i++) {
+            const idx = cells[i];
+            if (isMine || (G.visible[idx] & myBit)) army32[idx] = pixel;
         }
     }
-    console.log('[RENDERER] Cache mapy vygenerována úspěšně!');
+    armyCtx.putImageData(armyImage, 0, 0);
+    gameState.needsRedraw = true;
 }
 
-export function updateFogCache(x, y) {
-    if (!fogCtx) return;
-    const fullCellSize = C.CELL_SIZE + C.GAP_SIZE;
-    fogCtx.clearRect(x * fullCellSize, y * fullCellSize, fullCellSize, fullCellSize);
-}
-
-export function gameLoop() {
-    // v195 FIX: Pokud existuje jakákoliv pohybující se expedice, VŽDY překreslovat každý frame.
-    // Dříve se kreslilo jen při gameState.needsRedraw = true (pouze při akci uživatele).
-    // Vzdálené expedice mají své progress aktualizované physicsLoop, ale plátno se neobnovilo.
-    let hasMovingExpeditions = false;
-    for (const pId in gameState.players) {
-        const p = gameState.players[pId];
-        if (p?.activeExpeditions?.some(e => !e.arrived)) {
-            hasMovingExpeditions = true;
-            break;
-        }
-    }
-
-    if (gameState.needsRedraw || hasMovingExpeditions) {
-        drawBoard();
-        gameState.needsRedraw = false;
-    }
-    requestAnimationFrame(gameLoop);
-}
-
-function drawBoard() {
+export function drawBoard() {
     const canvas = document.getElementById('game-canvas');
-    if (!canvas || !gameState.gameBoard || gameState.gameBoard.length < GRID_SIZE) return;
+    if (!canvas || !mapCanvas) return;
     const ctx = canvas.getContext('2d');
     const { scale, gridPos } = viewportState;
+
+    flushMapTexture();
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.translate(gridPos.x, gridPos.y);
     ctx.scale(scale, scale);
+    ctx.imageSmoothingEnabled = false;
 
     const fullCellSize = CELL_SIZE + GAP_SIZE;
 
@@ -95,109 +114,94 @@ function drawBoard() {
     const endX = Math.min(GRID_SIZE, Math.ceil((canvas.width - gridPos.x) / (scale * fullCellSize)) + 1);
     const startY = Math.max(0, Math.floor(-gridPos.y / (scale * fullCellSize)) - 1);
     const endY = Math.min(GRID_SIZE, Math.ceil((canvas.height - gridPos.y) / (scale * fullCellSize)) + 1);
+    const cols = endX - startX, rows = endY - startY;
+    if (cols <= 0 || rows <= 0) { ctx.restore(); return; }
 
-    // 1. VYKRESLENÍ TERÉNU A FOG OF WAR (Akcelerováno přes Offscreen Cache Textury viz V218)
-    if (bgCanvasCache && fogCanvasCache) {
-        const sx = Math.max(0, startX * fullCellSize);
-        const sy = Math.max(0, startY * fullCellSize);
-        const sw = Math.max(1, Math.min(bgCanvasCache.width - sx, (endX - startX) * fullCellSize));
-        const sh = Math.max(1, Math.min(bgCanvasCache.height - sy, (endY - startY) * fullCellSize));
+    // 1. TERÉN + FOG OF WAR (jedna textura, zvětšená bez vyhlazování)
+    ctx.drawImage(mapCanvas, startX, startY, cols, rows,
+        startX * fullCellSize, startY * fullCellSize, cols * fullCellSize, rows * fullCellSize);
 
-        // Bleskurychlý GPU Blit
-        ctx.drawImage(bgCanvasCache, sx, sy, sw, sh, sx, sy, sw, sh);
-        ctx.drawImage(fogCanvasCache, sx, sy, sw, sh, sx, sy, sw, sh);
+    // 1b. SPÁRY MEZI BUŇKAMI - jen při přiblížení, kdy jsou vidět (při oddálení by dělaly jen moaré)
+    if (scale * fullCellSize >= 5) {
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
+        for (let x = startX; x < endX; x++) {
+            ctx.rect(x * fullCellSize + CELL_SIZE, startY * fullCellSize, GAP_SIZE, rows * fullCellSize);
+        }
+        for (let y = startY; y < endY; y++) {
+            ctx.rect(startX * fullCellSize, y * fullCellSize + CELL_SIZE, cols * fullCellSize, GAP_SIZE);
+        }
+        ctx.fill();
     }
 
     // 2. VYKRESLENÍ BUDOV (s cullingem)
     gameState.structures.forEach(struct => {
         // Culling: Přeskočit budovy mimo obrazovku
         if (struct.x + struct.w < startX || struct.x > endX || struct.y + struct.h < startY || struct.y > endY) return;
+        if (!G.isVisible(struct.x, struct.y, gameState.myPlayerId)) return;
 
-        const structCell = gameState.gameBoard[struct.y]?.[struct.x];
-        if (!structCell) return;
-        const isVisible = structCell.visibleTo.includes(gameState.myPlayerId);
+        const structScreenX = struct.x * fullCellSize;
+        const structScreenY = struct.y * fullCellSize;
 
-        if (isVisible) {
-            const structScreenX = struct.x * fullCellSize;
-            const structScreenY = struct.y * fullCellSize;
+        // Pokud je budova objevená, ale nikdo ji nevlastní, dáme jí "neutrální" barvu budovy
+        const owner = struct.ownerId ? gameState.players[struct.ownerId] : null;
+        ctx.fillStyle = owner ? owner.baseColor : '#78909C';
 
-            // Pokud je budova objeven, ale nikdo ji nevlastn, dme j "neutrln" barvu budovy
-            const owner = struct.ownerId ? gameState.players[struct.ownerId] : null;
-            ctx.fillStyle = owner ? owner.baseColor : '#78909C';
+        // Abychom se vyvarovali asymetrickým překryvům, šířka a výška budov zapluje včetně gap
+        const drawW = struct.w * fullCellSize - GAP_SIZE;
+        const drawH = struct.h * fullCellSize - GAP_SIZE;
 
-            // Abychom se vyvarovali asymetrickm pekryvm, ka a vka budov zapluje vetn gap
-            const drawW = struct.w * fullCellSize - GAP_SIZE;
-            const drawH = struct.h * fullCellSize - GAP_SIZE;
+        ctx.fillRect(structScreenX, structScreenY, drawW, drawH);
 
-            ctx.fillRect(structScreenX, structScreenY, drawW, drawH);
+        // Ikona
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
 
-            // Ikona
-            ctx.fillStyle = '#fff';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
+        const typeKey = struct.type.replace('owned_', '');
+        const iconChar = STRUCTURE_ICONS[typeKey] || '??';
 
-            const typeKey = struct.type.replace('owned_', '');
-            let iconChar = STRUCTURE_ICONS[typeKey] || '??';
+        ctx.font = `${struct.w * CELL_SIZE * 0.7}px Segoe UI Emoji`;
+        ctx.fillText(iconChar, structScreenX + (struct.w * fullCellSize / 2), structScreenY + (struct.h * fullCellSize / 2));
 
-            ctx.font = `${struct.w * CELL_SIZE * 0.7}px Segoe UI Emoji`;
-            ctx.fillText(iconChar, structScreenX + (struct.w * fullCellSize / 2), structScreenY + (struct.h * fullCellSize / 2));
-
-            if (owner) {
-                ctx.strokeStyle = owner.borderColor || '#fff';
-                ctx.lineWidth = 3 / viewportState.scale;
-                ctx.strokeRect(structScreenX, structScreenY, struct.w * fullCellSize - GAP_SIZE, struct.h * fullCellSize - GAP_SIZE);
-            }
+        if (owner) {
+            ctx.strokeStyle = owner.borderColor || '#fff';
+            ctx.lineWidth = 3 / viewportState.scale;
+            ctx.strokeRect(structScreenX, structScreenY, drawW, drawH);
         }
     });
 
-    // 3. VYKRESLENÍ EXPEDIC
-    // Moje expedice
-    if (gameState.players[gameState.myPlayerId]?.activeExpeditions) {
-        gameState.players[gameState.myPlayerId].activeExpeditions.forEach(exp => {
-            const isSelected = gameState.selectedExpeditionIds.includes(exp.id);
-            const curX = exp.startX + (exp.targetX - exp.startX) * exp.progress;
-            const curY = exp.startY + (exp.targetY - exp.startY) * exp.progress;
-            
-            // Culling pro expedice (margin 2 buňky kvůli velikosti mraku)
-            if (curX < startX - 2 || curX > endX + 2 || curY < startY - 2 || curY > endY + 2) return;
-            
-            drawExpedition(ctx, curX, curY, exp, gameState.players[gameState.myPlayerId].color, isSelected);
-            drawDustIndicators(ctx, curX, curY);
+    // 3. ARMÁDY
+    // 3a. Bílý obrys vybraných armád podvrstvou (rozšířené bloky spolykají vnitřní linky)
+    const me = gameState.players[gameState.myPlayerId];
+    if (me?.activeExpeditions && gameState.selectedExpeditionIds.length > 0) {
+        const pad = 2 / Math.max(scale, 0.35); // na oddálení ať obrys nezmizí
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        me.activeExpeditions.forEach(exp => {
+            if (!exp.cells || !gameState.selectedExpeditionIds.includes(exp.id)) return;
+            for (let i = 0; i < exp.cells.length; i++) {
+                const idx = exp.cells[i];
+                const x = idx % N, y = (idx / N) | 0;
+                if (x < startX - 1 || x > endX || y < startY - 1 || y > endY) continue;
+                ctx.rect(x * fullCellSize - pad, y * fullCellSize - pad, fullCellSize + 2 * pad, fullCellSize + 2 * pad);
+            }
         });
+        ctx.fill();
     }
 
-    // Ostatn expedice (jen v dohledu)
-    Object.keys(gameState.players).forEach(pId => {
-        if (pId === gameState.myPlayerId) return;
-        const oPlayer = gameState.players[pId];
-        if (oPlayer?.activeExpeditions) {
-            oPlayer.activeExpeditions.forEach(exp => {
-                const curX = exp.startX + (exp.targetX - exp.startX) * exp.progress;
-                const curY = exp.startY + (exp.targetY - exp.startY) * exp.progress;
+    // 3b. Těla armád - jedna textura pro všechny hráče
+    ctx.drawImage(armyCanvas, startX, startY, cols, rows,
+        startX * fullCellSize, startY * fullCellSize, cols * fullCellSize, rows * fullCellSize);
 
-                // Culling pro cizí expedice
-                if (curX < startX - 2 || curX > endX + 2 || curY < startY - 2 || curY > endY + 2) return;
-
-                const cY = Math.round(curY);
-                const cX = Math.round(curX);
-                
-                let isVisible = false;
-                for (let dy = -2; dy <= 2; dy++) {
-                    for (let dx = -2; dx <= 2; dx++) {
-                        if (gameState.gameBoard[cY + dy]?.[cX + dx]?.visibleTo.includes(gameState.myPlayerId)) {
-                            isVisible = true;
-                            break;
-                        }
-                    }
-                    if (isVisible) break;
-                }
-
-                if (isVisible) {
-                    drawExpedition(ctx, curX, curY, exp, oPlayer.color, false);
-                }
-            });
-        }
-    });
+    // 3c. Radar blízkého nepřítele ve tmě
+    if (me?.activeExpeditions) {
+        me.activeExpeditions.forEach(exp => {
+            if (exp.x === undefined) return;
+            if (exp.x < startX - 2 || exp.x > endX + 2 || exp.y < startY - 2 || exp.y > endY + 2) return;
+            drawDustIndicators(ctx, exp.x, exp.y);
+        });
+    }
 
     // 4. VYKRESLENÍ DĚLNÍKŮ (v175)
     drawWorkers(ctx, startX, startY, endX, endY);
@@ -259,153 +263,6 @@ function drawWorkers(ctx, startX, startY, endX, endY) {
     });
 }
 
-function drawExpedition(ctx, curX, curY, exp, color, isSelected) {
-    const fullCellSize = CELL_SIZE + GAP_SIZE;
-    const time = performance.now() / 400; // Rychlost přelévání
-    
-    // Objem tekuté formace
-    const safeUnits = Math.min(200, Math.max(1, exp.unitsLeft || 1));
-    const baseRadius = Math.max(0.5, Math.sqrt(safeUnits / Math.PI) * 0.65);
-    const checkRadius = Math.ceil(baseRadius * 1.5) + 2; // + padding pro tvarové deformační extrémy (Boj)
-
-    let renderX = curX;
-    let renderY = curY;
-    let fightAngle = null;
-
-    // Fyzika Střetu (Frontline Deformation) - Lokální prohledání mapy na blížícího se nepřítele
-    let closestDist = Infinity; 
-    let combatIntensity = 0.0; // Úroveň hloubky překryvu pro plynulý morphing liquidu
-
-    Object.keys(gameState.players).forEach(pId => {
-        if (gameState.players[pId].color === color) return; // Nehledáme vlasní a neutrální, jen nepřátelskou barvu
-        const enemyPlayer = gameState.players[pId];
-        if (!enemyPlayer.activeExpeditions) return;
-
-        enemyPlayer.activeExpeditions.forEach(eEnemy => {
-            if (eEnemy.unitsLeft <= 0) return;
-            const ex = eEnemy.startX + (eEnemy.targetX - eEnemy.startX) * eEnemy.progress;
-            const ey = eEnemy.startY + (eEnemy.targetY - eEnemy.startY) * eEnemy.progress;
-            
-            const safeUnitsE = Math.min(200, Math.max(1, eEnemy.initialUnits || eEnemy.unitsLeft || 1));
-            const enemyRadius = Math.max(0.5, Math.sqrt(safeUnitsE / Math.PI) * 0.65);
-            const collisionDist = baseRadius + enemyRadius + 0.3; // Reálný dotyk povrchů obou liquidů
-            
-            const d = Math.hypot(curX - ex, curY - ey);
-            if (d < collisionDist && d < closestDist) {
-                closestDist = d;
-                
-                // Výpočet hrubé fyzické penetrace těl do sebe (0 se sotva líznou, 1.0 = stojí na totožném bodu)
-                combatIntensity = Math.min(1.0, Math.max(0.0, 1.0 - (d / collisionDist)));
-                
-                if (d > 0.1) {
-                    // Armády ještě jedou proti sobě, bezpečný diferenční vektor
-                    fightAngle = Math.atan2(curY - ey, curX - ex); // Vektor: Od nepřítele k Nám
-                } else {
-                    // Armády už stojí fyzicky na exaktně stejném místě a bijí se.
-                    // Math.atan2(0,0) by hodilo úhel 0 (Východ) pro OBA, a ponořili by se do sebe.
-                    // Musíme úhel vypočítat z dráhy, ze které k sobě přišly!
-                    let myDx = exp.startX - curX;
-                    let myDy = exp.startY - curY;
-                    
-                    if (Math.abs(myDx) < 0.1 && Math.abs(myDy) < 0.1) {
-                        // Moje armáda jen stála jako Obránce. Odrazíme se podle vektoru Útočníka.
-                        myDx = curX - eEnemy.startX;
-                        myDy = curY - eEnemy.startY;
-                    }
-                    
-                    // Fallback pokud oba spawnovali na stejném fleku a nestihli se hnout
-                    if (Math.abs(myDx) < 0.1 && Math.abs(myDy) < 0.1) {
-                        fightAngle = (exp.id > eEnemy.id) ? 0 : Math.PI;
-                    } else {
-                        fightAngle = Math.atan2(myDy, myDx);
-                    }
-                }
-            }
-        });
-    });
-
-    if (fightAngle !== null && combatIntensity > 0) {
-        // Plynulý (interpolovaný) odraz. Jak moc pronikají, tak silně je engine odtlačuje
-        // max pushBack kompenzuje zploštění armády. Vytvoří to pevný střed bez mezer.
-        const maxPushBack = baseRadius * 0.45; 
-        const currentPushBack = maxPushBack * combatIntensity;
-        renderX += Math.cos(fightAngle) * currentPushBack;
-        renderY += Math.sin(fightAngle) * currentPushBack;
-    }
-
-    const blobCells = [];
-    
-    for (let dy = -checkRadius; dy <= checkRadius; dy++) {
-        for (let dx = -checkRadius; dx <= checkRadius; dx++) {
-            const dist = Math.sqrt(dx*dx + dy*dy);
-            
-            if (dist === 0) {
-                blobCells.push({dx, dy});
-                continue;
-            }
-
-            // Jemnější oscilace pro kapalinovost zamezující ustřelování bodů
-            const angle = Math.atan2(dy, dx);
-            let wave = Math.sin(angle * 3 + time) * 0.08 
-                     + Math.cos(angle * 5 - time * 0.8) * 0.05 
-                     + Math.sin(angle * 2 + time * 1.5) * 0.03;
-            
-            let combatDeformation = 1.0;
-            if (fightAngle !== null && combatIntensity > 0) {
-                let angleDiff = angle - fightAngle;
-                // Normalizace na interval -PI až PI
-                while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
-                while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
-
-                // Přetváření z Kruhu do Štítu - maximální cílové zploštění pro tvrdý souboj tělo na tělo
-                const targetDeformation = 0.6 + 0.8 * Math.abs(Math.sin(angleDiff));
-                
-                // Jemné plynulé morfování z Kruhu (1.0) do Bojového Zploštění (targetDeformation) dle srážky
-                combatDeformation = 1.0 + (targetDeformation - 1.0) * combatIntensity;
-
-                // Znehybnění bojové linie - hrana úderu ztrácí liquid turbulence (drží rovnou pevnou bariéru)
-                // Jak daleko od epicentra do zad se vlnění povoluje, diktuje wobbleMultiplier
-                const wobbleMultiplier = Math.pow(Math.abs(angleDiff) / Math.PI, 1.5);
-                // Když se sotva dotýkají (intensity ~ 0.1), nebudeme "tužit" vodu úplně
-                const interpolatedWobble = 1.0 - ((1.0 - wobbleMultiplier) * Math.pow(combatIntensity, 0.5));
-                
-                wave *= interpolatedWobble;
-            }
-
-            const dynamicRadius = baseRadius * combatDeformation * (1 + wave);
-
-            if (dist <= dynamicRadius) {
-                blobCells.push({dx, dy});
-            }
-        }
-    }
-
-    // KRESÍCÍ FÁZE BLOKŮ NAPŘÍMO
-    
-    // 1. Zvýraznění (Pixel-Art Bílý obrys podvrstvou)
-    if (isSelected) {
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        blobCells.forEach(c => {
-            const ox = Math.round((renderX + c.dx) * fullCellSize);
-            const oy = Math.round((renderY + c.dy) * fullCellSize);
-            // Využití Canvas fillu do expandovaného bloku spolyká vnitřní linky a nechá dokonalý 2px obrys
-            ctx.rect(ox - 2, oy - 2, fullCellSize + 4.5, fullCellSize + 4.5);
-        });
-        ctx.fill();
-    }
-    
-    // 2. Tělo liquidu hrnce
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    blobCells.forEach(c => {
-        const ox = Math.round((renderX + c.dx) * fullCellSize);
-        const oy = Math.round((renderY + c.dy) * fullCellSize);
-        ctx.rect(ox, oy, fullCellSize + 0.5, fullCellSize + 0.5);
-    });
-    ctx.fill();
-}
-
 function drawDustIndicators(ctx, x, y) {
     const RANGE = 20;
 
@@ -416,37 +273,24 @@ function drawDustIndicators(ctx, x, y) {
         if (!enemyPlayer.activeExpeditions) return;
 
         enemyPlayer.activeExpeditions.forEach(enemy => {
-            const ex = enemy.startX + (enemy.targetX - enemy.startX) * enemy.progress;
-            const ey = enemy.startY + (enemy.targetY - enemy.startY) * enemy.progress;
-            const dist = Math.hypot(x - ex, y - ey);
+            if (enemy.x === undefined) return;
+            const dist = Math.hypot(x - enemy.x, y - enemy.y);
+            if (dist >= RANGE) return;
 
-            const eX = Math.round(ex);
-            const eY = Math.round(ey);
-            let isVisible = false;
-            for (let dy = -2; dy <= 2; dy++) {
-                for (let dx = -2; dx <= 2; dx++) {
-                    if (gameState.gameBoard[eY + dy]?.[eX + dx]?.visibleTo.includes(gameState.myPlayerId)) {
-                        isVisible = true;
-                        break;
-                    }
-                }
-                if (isVisible) break;
-            }
+            // Kresli radar jen, dokud expedice není zasažena mým rozhledem
+            if (G.isVisible(Math.round(enemy.x), Math.round(enemy.y), gameState.myPlayerId)) return;
 
-            // Kresli radar jen, dokud expedice nen� zasa�ena m�m rozhledem a je bl�zko
-            if (dist < RANGE && !isVisible) {
-                const angle = Math.atan2(ey - y, ex - x);
-                const radius = 30;
-                ctx.beginPath();
-                ctx.arc(x * (CELL_SIZE + GAP_SIZE), y * (CELL_SIZE + GAP_SIZE), radius, angle - 0.4, angle + 0.4);
-                // Vykresl� prach v barv� nep��tele
-                const r = parseInt(enemyPlayer.color.slice(1, 3), 16);
-                const g = parseInt(enemyPlayer.color.slice(3, 5), 16);
-                const b = parseInt(enemyPlayer.color.slice(5, 7), 16);
-                ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${1 - (dist / RANGE)})`;
-                ctx.lineWidth = 5;
-                ctx.stroke();
-            }
+            const angle = Math.atan2(enemy.y - y, enemy.x - x);
+            const radius = 30;
+            ctx.beginPath();
+            ctx.arc(x * (CELL_SIZE + GAP_SIZE), y * (CELL_SIZE + GAP_SIZE), radius, angle - 0.4, angle + 0.4);
+            // Vykreslí prach v barvě nepřítele
+            const r = parseInt(enemyPlayer.color.slice(1, 3), 16);
+            const g = parseInt(enemyPlayer.color.slice(3, 5), 16);
+            const b = parseInt(enemyPlayer.color.slice(5, 7), 16);
+            ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${1 - (dist / RANGE)})`;
+            ctx.lineWidth = 5;
+            ctx.stroke();
         });
     });
 }

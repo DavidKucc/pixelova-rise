@@ -1,5 +1,5 @@
 // js/modules/state.js
-console.log('[DEBUG] state.js loaded v=232');
+console.log('[DEBUG] state.js loaded v=234');
 // Exportuje objekty, které drží veškerý měnitelný stav hry.
 
 export const gameState = {
@@ -10,8 +10,8 @@ export const gameState = {
     serverTimeOffset: 0, // v190: Rozdíl mezi lokálním časem a Firebase časem
     players: {},
 
-    // Herní deska zůstává, ale buňky budou mít 'ownerId' místo 'state'
-    gameBoard: [],
+    // v233: Herní deska už není pole objektů - terén, vlastník, viditelnost a armády
+    // jsou v typovaných polích v grid.js
 
     // Tyto proměnné jsou skutečně globální pro hru, zůstávají
     structures: new Map(),

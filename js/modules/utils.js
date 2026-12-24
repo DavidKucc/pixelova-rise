@@ -1,30 +1,29 @@
 // js/modules/utils.js
 // Pomocné, znovupoužitelné funkce, které nejsou přímo vázané na herní logiku.
-console.log('[DEBUG] utils.js loaded v=232');
+console.log('[DEBUG] utils.js loaded v=234');
 
-import * as C from './config.js?v=232';
-import { gameState } from './state.js?v=232';
+import * as C from './config.js?v=234';
+import { gameState } from './state.js?v=234';
+import * as G from './grid.js?v=234';
 
 // v201: Přesunuto z game.js pro centrální použití včetně multiplayer.js
 export function getServerTime() {
     return Date.now() + (gameState.serverTimeOffset || 0);
 }
 
-export function getNeighbors(x, y) {
-    const n = [];
-    for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
-            if ((dx === 0 && dy === 0) || !gameState.gameBoard[y + dy]?.[x + dx]) continue;
-            n.push(gameState.gameBoard[y + dy][x + dx]);
-        }
-    }
-    return n;
+// Skutečná pozice expedice na mapě (střed armády)
+export function getExpPos(exp) {
+    if (exp.x !== undefined) return { x: exp.x, y: exp.y };
+    return {
+        x: exp.startX + (exp.targetX - exp.startX) * (exp.progress || 0),
+        y: exp.startY + (exp.targetY - exp.startY) * (exp.progress || 0)
+    };
 }
 
 export function isAreaClear(x, y, w, h) {
     for (let i = y; i < y + h; i++) {
         for (let j = x; j < x + w; j++) {
-            if (i >= C.GRID_SIZE || j >= C.GRID_SIZE || gameState.gameBoard[i]?.[j]?.structureId !== null) {
+            if (!G.inBounds(j, i) || G.structAt[i * G.N + j] >= 0) {
                 return false;
             }
         }
@@ -46,23 +45,24 @@ export function createStructure(type, x, y, w, h, data, ownerId, externalId = nu
     }
 
     gameState.structures.set(id, newStructure);
+    const handle = G.registerStructure(id);
+    const ownerCode = ownerId ? G.playerCode(ownerId) : 0;
+    const ownerBit = ownerId ? G.playerBit(ownerId) : 0;
 
     for (let i = y; i < y + h; i++) {
         for (let j = x; j < x + w; j++) {
-            const cell = gameState.gameBoard[i]?.[j];
-            if (cell) {
-                // Toto je klíčové: každá buňka, kterou struktura zabírá,
-                // musí dostat ID této struktury.
-                cell.structureId = id;
+            if (!G.inBounds(j, i)) continue;
+            const idx = i * G.N + j;
+            // Toto je klíčové: každá buňka, kterou struktura zabírá,
+            // musí dostat handle této struktury.
+            G.structAt[idx] = handle;
 
-                // Pokud je struktura vytvářena s vlastníkem (např. startovní základna),
-                // rovnou mu přiřadíme i buňky pod ní.
-                if (ownerId) {
-                    cell.ownerId = ownerId;
-                    if (!cell.visibleTo.includes(ownerId)) {
-                        cell.visibleTo.push(ownerId);
-                    }
-                }
+            // Pokud je struktura vytvářena s vlastníkem (např. startovní základna),
+            // rovnou mu přiřadíme i buňky pod ní.
+            if (ownerId) {
+                G.owner[idx] = ownerCode;
+                G.visible[idx] |= ownerBit;
+                G.markDirty(j, i);
             }
         }
     }
@@ -83,79 +83,77 @@ export function placeRandomStructure(type, size, data) {
     }
 }
 
-// v179: Jednoduchý A* pro dělníky (nekráčí tmou)
+// Pracovní paměť hledání cesty (bez alokací pro každého dělníka)
+const pathDist = new Int32Array(G.N * G.N);
+const pathStamp = new Uint32Array(G.N * G.N);
+const pathQueue = new Int32Array(G.N * G.N);
+let pathStampValue = 0;
+
+// v234: Cesta pro dělníky jen po objevené mapě. Prohledává do šířky od cíle, takže vždy najde
+// nejkratší cestu bez ohledu na vzdálenost (dřívější A* to po 1000 krocích vzdal a doly
+// dál od základny nic nedoručily). Když cesta neexistuje, vrátí null a dělník počká.
 export function findPath(sx, sy, tx, ty, playerId) {
+    const N = G.N;
     sx = Math.round(sx); sy = Math.round(sy);
     tx = Math.round(tx); ty = Math.round(ty);
 
     if (sx === tx && sy === ty) return [{ x: tx, y: ty }];
+    if (!G.inBounds(sx, sy) || !G.inBounds(tx, ty)) return null;
 
-    const openSet = [{ x: sx, y: sy, g: 0, f: Math.hypot(tx - sx, ty - sy), parent: null }];
-    const closedSet = new Set();
-    const openSetMap = new Map(); // Pro rychlé hledání
-    openSetMap.set(`${sx},${sy}`, openSet[0]);
+    const bit = G.playerBit(playerId);
+    const startIdx = sy * N + sx, targetIdx = ty * N + tx;
+    let head = 0, tail = 0;
+    pathStampValue++;
+    pathStamp[targetIdx] = pathStampValue;
+    pathDist[targetIdx] = 0;
+    pathQueue[tail++] = targetIdx;
 
-    let iterations = 0;
-    const MAX_ITERATIONS = 1000; // Ochrana výkonu
-
-    while (openSet.length > 0 && iterations < MAX_ITERATIONS) {
-        iterations++;
-        // Najít uzel s nejnižším F
-        let currentIndex = 0;
-        for (let i = 1; i < openSet.length; i++) {
-            if (openSet[i].f < openSet[currentIndex].f) currentIndex = i;
-        }
-        const current = openSet.splice(currentIndex, 1)[0];
-        openSetMap.delete(`${current.x},${current.y}`);
-        closedSet.add(`${current.x},${current.y}`);
-
-        // Cíl nalezen
-        if (Math.hypot(current.x - tx, current.y - ty) < 1.5) {
-            const path = [];
-            let temp = current;
-            while (temp) {
-                path.push({ x: temp.x, y: temp.y });
-                temp = temp.parent;
-            }
-            return path.reverse();
-        }
-
-        // Sousedé (4-směrní pro jednoduchost a rychlost)
-        const neighbors = [
-            { x: current.x + 1, y: current.y }, { x: current.x - 1, y: current.y },
-            { x: current.x, y: current.y + 1 }, { x: current.x, y: current.y - 1 }
-        ];
-
-        for (const neighbor of neighbors) {
-            if (neighbor.x < 0 || neighbor.x >= C.GRID_SIZE || neighbor.y < 0 || neighbor.y >= C.GRID_SIZE) continue;
-            if (closedSet.has(`${neighbor.x},${neighbor.y}`)) continue;
-
-            const cell = gameState.gameBoard[neighbor.y][neighbor.x];
-            // PODMÍNKA v179: Pouze objevená mapa (nebo vlastní území)
-            if (!cell.visibleTo.includes(playerId)) continue;
-
-            const gScore = current.g + 1;
-            let neighborNode = openSetMap.get(`${neighbor.x},${neighbor.y}`);
-
-            if (!neighborNode) {
-                neighborNode = {
-                    x: neighbor.x,
-                    y: neighbor.y,
-                    g: gScore,
-                    f: gScore + Math.hypot(tx - neighbor.x, ty - neighbor.y),
-                    parent: current
-                };
-                openSet.push(neighborNode);
-                openSetMap.set(`${neighbor.x},${neighbor.y}`, neighborNode);
-            } else if (gScore < neighborNode.g) {
-                neighborNode.g = gScore;
-                neighborNode.f = gScore + Math.hypot(tx - neighbor.x, ty - neighbor.y);
-                neighborNode.parent = current;
-            }
+    while (head < tail && pathStamp[startIdx] !== pathStampValue) {
+        const idx = pathQueue[head++];
+        const x = idx % N, y = (idx / N) | 0;
+        for (let k = 0; k < 4; k++) {
+            const nx = k === 0 ? x + 1 : (k === 1 ? x - 1 : x);
+            const ny = k === 2 ? y + 1 : (k === 3 ? y - 1 : y);
+            if (!G.inBounds(nx, ny)) continue;
+            const nIdx = ny * N + nx;
+            if (pathStamp[nIdx] === pathStampValue) continue;
+            if (nIdx !== startIdx && !(G.visible[nIdx] & bit)) continue;
+            pathStamp[nIdx] = pathStampValue;
+            pathDist[nIdx] = pathDist[idx] + 1;
+            pathQueue[tail++] = nIdx;
         }
     }
+    if (pathStamp[startIdx] !== pathStampValue) return null;
 
-    // Fallback: Pokud cesta nenalezena (např. v179 gap), vrátíme aspoň přímou linku k cíli
-    // ale v179 požadavek je "go around", takže pokud to nejde, dělník aspoň počká na další pokus.
-    return iterations >= MAX_ITERATIONS ? null : [{ x: tx, y: ty }];
+    // Zpětný průchod: ze stejně krátkých cest vybírat tu, která se drží přímky k cíli
+    const path = [{ x: sx, y: sy }];
+    let x = sx, y = sy;
+    while (Math.hypot(x - tx, y - ty) >= 1.5) {
+        const nextDist = pathDist[y * N + x] - 1;
+        let bestX = x, bestY = y, bestOff = Infinity;
+        for (let k = 0; k < 4; k++) {
+            const nx = k === 0 ? x + 1 : (k === 1 ? x - 1 : x);
+            const ny = k === 2 ? y + 1 : (k === 3 ? y - 1 : y);
+            if (!G.inBounds(nx, ny)) continue;
+            const nIdx = ny * N + nx;
+            if (pathStamp[nIdx] !== pathStampValue || pathDist[nIdx] !== nextDist) continue;
+            const off = Math.abs((tx - sx) * (ny - sy) - (ty - sy) * (nx - sx));
+            if (off < bestOff) { bestOff = off; bestX = nx; bestY = ny; }
+        }
+        x = bestX; y = bestY;
+        path.push({ x, y });
+    }
+    return path;
+}
+
+// v234: Stavět jde v okolí vlastních budov, na odkrytém a volném místě
+export function canBuildAt(playerId, x, y, size = 1) {
+    if (!isAreaClear(x, y, size, size) || !G.isVisible(x, y, playerId)) return false;
+    for (const s of gameState.structures.values()) {
+        if (s.ownerId !== playerId) continue;
+        const dx = Math.max(s.x - x, 0, x - (s.x + s.w - 1));
+        const dy = Math.max(s.y - y, 0, y - (s.y + s.h - 1));
+        if (Math.hypot(dx, dy) <= C.BUILD_RADIUS) return true;
+    }
+    return false;
 }

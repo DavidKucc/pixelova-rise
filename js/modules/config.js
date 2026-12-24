@@ -11,6 +11,21 @@ export const UNIT_SPREAD = 20;     // Rozptyl pro "mrak" efekt
 
 export const MIN_SCALE = 0.2, MAX_SCALE = 2.5;
 
+// === ARMÁDY JAKO OBSAZENÍ BUNĚK (v233) ===
+export const ARMY_CELLS_PER_UNIT = 0.5;   // Kolik buněk mapy zabere jedna jednotka
+export const ARMY_MAX_CELLS = 1500;       // Strop velikosti jedné armády na mapě
+export const ARMY_SIM_RATE = 10;          // Kolikrát za sekundu se přepočítá obsazení a fronta
+export const ARMY_EDGE_NOISE = 0.25;      // Nepravidelnost okraje (0 = dokonalý kruh)
+export const ARMY_FRONT_FULL = 0.9;       // Armáda se zastaví, když fronta dosáhne tohoto násobku jejího průměru
+
+// === BOJ PODLE DÉLKY FRONTY (v233) ===
+export const COMBAT_DAMAGE_PER_CONTACT = 0.35; // Ztráta jednotek za sekundu na jednu dotykovou hranu
+export const COMBAT_FOREST_FACTOR = 0.2;       // Hrana v lese je méně smrtící
+export const COMBAT_MASS_EXPONENT = 0.5;       // 0 = ztráty 1:1, vyšší = větší armáda ztrácí méně
+
+// === STAVĚNÍ (v234) ===
+export const BUILD_RADIUS = 8; // Jak daleko od vlastní budovy (v buňkách) jde stavět
+
 // === MULTIPLAYER N-HRÁČŮ KLÍČE ===
 export const MAX_PLAYERS = 4;
 

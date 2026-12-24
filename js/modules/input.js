@@ -1,10 +1,14 @@
-console.log('[INPUT] input.js loaded v=232');
+console.log('[INPUT] input.js loaded v=234');
 
-import { ui, updateSliderLabel, logMessage, removeContextMenu } from './ui.js?v=232';
-import { viewportState, gameState } from './state.js?v=232';
-import * as C from './config.js?v=232';
-import { gatherExpeditions, launchExpedition, redirectExpedition, initGame, handleCellClick, captureStructure, showExpeditionMenu, showBuildMenu, showCaptureMenu, splitExpedition, centerCameraOnBase } from './game.js?v=232';
-import { updateUI } from './ui.js?v=232';
+import { ui, updateSliderLabel, logMessage, removeContextMenu } from './ui.js?v=234';
+import { viewportState, gameState } from './state.js?v=234';
+import * as C from './config.js?v=234';
+import { gatherExpeditions, launchExpedition, redirectExpedition, initGame, handleCellClick, captureStructure, showExpeditionMenu, showBuildMenu, showCaptureMenu, splitExpedition, centerCameraOnBase } from './game.js?v=234';
+import { updateUI } from './ui.js?v=234';
+import * as G from './grid.js?v=234';
+import { getArmyAt, armyRadius } from './armies.js?v=234';
+import { canBuildAt } from './utils.js?v=234';
+import { syncExpeditionToFirebase } from './multiplayer.js?v=234';
 
 // Stav klávesy Q
 let isQPressed = false;
@@ -28,7 +32,7 @@ window.addEventListener('keydown', (e) => {
 
                     // v184 SYNC: Zastavení se musí poslat do Firebase!
                     if (gameState.currentLobbyId) {
-                        import('../main.js?v=232').then(m => m.syncExpeditionToFirebase(gameState.myPlayerId, exp));
+                        syncExpeditionToFirebase(gameState.myPlayerId, exp);
                     }
                 }
             });
@@ -61,8 +65,7 @@ function onMouseDown(e) {
 
         if (isDoubleClick) {
             const coords = getGridCoordsFromEvent(e);
-            const cell = coords ? gameState.gameBoard[coords.y]?.[coords.x] : null;
-            const struct = cell?.structureId ? gameState.structures.get(cell.structureId) : null;
+            const struct = coords ? getSeenStructureAt(coords.x, coords.y) : null;
 
             if (struct && struct.ownerId !== gameState.myPlayerId) {
                 // LEVÝ DVOJKLIK: Okamžité obsazení/nákup budovy!
@@ -167,15 +170,14 @@ function performBoxSelection() {
     if (!player) return;
 
     player.activeExpeditions.forEach(exp => {
-        // Pevod hernch souadnic expedice na obrazovkov
-        const curX = Math.round(exp.startX + (exp.targetX - exp.startX) * exp.progress);
-        const curY = Math.round(exp.startY + (exp.targetY - exp.startY) * exp.progress);
+        if (exp.x === undefined) return;
+        // Převod herních souřadnic středu armády na obrazovkové
+        const cellPx = (C.CELL_SIZE + C.GAP_SIZE) * viewportState.scale;
+        const screenX = (exp.x + 0.5) * cellPx + viewportState.gridPos.x;
+        const screenY = (exp.y + 0.5) * cellPx + viewportState.gridPos.y;
 
-        const screenX = curX * (C.CELL_SIZE + C.GAP_SIZE) * viewportState.scale + viewportState.gridPos.x;
-        const screenY = curY * (C.CELL_SIZE + C.GAP_SIZE) * viewportState.scale + viewportState.gridPos.y;
-
-        // Hitbox: Expedice je vybrna, pokud se jej mrak (cca 2 buky polomr) dotk boxu
-        const margin = 2 * (C.CELL_SIZE + C.GAP_SIZE) * viewportState.scale;
+        // Hitbox: Expedice je vybrána, pokud se její blob (skutečný poloměr) dotkne boxu
+        const margin = (armyRadius(exp) + 0.5) * cellPx;
 
         if (screenX + margin >= x1 && screenX - margin <= x2 &&
             screenY + margin >= y1 && screenY - margin <= y2) {
@@ -228,22 +230,32 @@ function getGridCoordsFromEvent(e) {
     return { x: gridX, y: gridY };
 }
 
+// v234: Budova, kterou hráč na mapě opravdu vidí (stejné pravidlo jako při kreslení).
+// Co je schované v mlze, nejde koupit a ovládání to nesmí prozradit.
+function getSeenStructureAt(x, y) {
+    const struct = G.getStructureAt(x, y);
+    return struct && G.isVisible(struct.x, struct.y, gameState.myPlayerId) ? struct : null;
+}
+
 function onGridClick(e) {
     if (viewportState.didDrag) return;
     const coords = getGridCoordsFromEvent(e);
-    if (!coords || !gameState.gameBoard[coords.y]) return;
+    if (!coords) return;
 
-    const cell = gameState.gameBoard[coords.y][coords.x];
     const player = gameState.players[gameState.myPlayerId];
     if (!player) return;
 
-    // Klik na vlastn objevenou expedici vybere jen tu jednu (ppadn pid s shiftem)
-    const hitExp = player.activeExpeditions.find(exp => {
-        const curX = Math.round(exp.startX + (exp.targetX - exp.startX) * exp.progress);
-        const curY = Math.round(exp.startY + (exp.targetY - exp.startY) * exp.progress);
-        const margin = 2;
-        return Math.abs(coords.x - curX) <= margin && Math.abs(coords.y - curY) <= margin;
-    });
+    // Klik na vlastní armádu vybere jen tu jednu - trefa se pozná přesně podle obsazené buňky,
+    // s malou tolerancí pro drobné oddíly
+    let hitExp = null;
+    for (let r = 0; r <= 1 && !hitExp; r++) {
+        for (let dy = -r; dy <= r && !hitExp; dy++) {
+            for (let dx = -r; dx <= r && !hitExp; dx++) {
+                const army = getArmyAt(coords.x + dx, coords.y + dy);
+                if (army && army.ownerId === gameState.myPlayerId) hitExp = army;
+            }
+        }
+    }
 
     if (hitExp) {
         gameState.selectedExpeditionIds = [hitExp.id];
@@ -252,7 +264,7 @@ function onGridClick(e) {
         return;
     }
 
-    handleCellClick(cell);
+    handleCellClick(coords.x, coords.y);
 }
 
 // Odstrann nativnho dvojkliku z canvasu (byl pesunut na 2x prav a 2x lev)
@@ -267,17 +279,16 @@ function handleRightClick(e) {
     if (typeof justHandledDoubleClick !== 'undefined' && justHandledDoubleClick) return;
     const coords = getGridCoordsFromEvent(e);
     if (!coords) return;
-    if (!gameState.gameBoard[coords.y]) return;
 
-    const cell = gameState.gameBoard[coords.y][coords.x];
-    const struct = cell.structureId ? gameState.structures.get(cell.structureId) : null;
+    const struct = getSeenStructureAt(coords.x, coords.y);
 
-    if (!cell.visibleTo.includes(gameState.myPlayerId)) {
+    if (!G.isVisible(coords.x, coords.y, gameState.myPlayerId)) {
         showExpeditionMenu(gameState.myPlayerId, coords.x, coords.y, e);
     } else {
-        if (cell.ownerId === gameState.myPlayerId && cell.structureId === null) {
+        if (canBuildAt(gameState.myPlayerId, coords.x, coords.y)) {
             showBuildMenu(gameState.myPlayerId, coords.x, coords.y, e);
-        } else if (struct && struct.ownerId !== gameState.myPlayerId) {
+        } else if (struct && struct.ownerId !== gameState.myPlayerId && !struct.type.includes('base')) {
+            // Cizí základna se nekupuje, na tu se jen posílá armáda (větev níže)
             showCaptureMenu(gameState.myPlayerId, struct, e);
         } else {
             // v184: Pokud kliknu na PRÁZNÉ OBJEVENÉ pole (neutrální), nabídnu vyslání expedice
