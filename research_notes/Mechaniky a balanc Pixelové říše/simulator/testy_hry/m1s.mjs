@@ -1,0 +1,7 @@
+import fs from 'node:fs'; const R = fs.readdirSync('.').filter(f => f.startsWith((process.argv[2] || 'm1') + '.') && f.endsWith('.txt')).flatMap(f => { const t = fs.readFileSync(f, 'utf8').trim(); try { return JSON.parse(t.split('\n').pop()); } catch { console.log('CHYBA v', f, t.slice(0, 1500)); return []; } });
+const mm = k => { const v = R.map(r => r[k]).sort((a, b) => a - b); return `${(+v[0]).toFixed(1)}–${(+v[v.length - 1]).toFixed(1)}`; };
+console.log(`map ${R.length} | stejná ze stejného čísla ${R.filter(r => r.same).length} | nesouměrných políček ${mm('asym')}, budov ${mm('bad')} | nedostupných budov ${mm('unreach')}, na skále ${mm('onRock')} | les či bažina u míst ${mm('nearForest')} | ${mm('ms')} ms`);
+console.log(`les ${mm('forest')} %, bažina ${mm('swamp')} %, skála ${mm('rock')} % | dolů ${mm('mines')}, vesnic ${mm('vil')}, knihoven ${mm('lib')} | kusů hřebenů ${mm('kusu')}`);
+const w = R.map(r => r.w); console.log('průsmyky (od kraje: širší, užší):', w.filter(x => x.length === 2).length, 'map má dva; širší', Math.min(...w.map(x => x[0])), '–', Math.max(...w.map(x => x[0])), '; užší', Math.min(...w.map(x => x[1])), '–', Math.max(...w.map(x => x[1])), '| divné:', JSON.stringify(R.filter(r => r.w.length !== 2).map(r => [r.s, r.n, r.w]).slice(0, 8)));
+console.log(`cesta k protějšímu ${mm('diag')}, k sousedovi ${mm('adj')}, nejvzdálenější budova ${mm('far')}, bodů cesty ${mm('bodu')}`);
+console.log('vzdálenost míst od základny 1 (střed, nahoře, vpravo, dole, vlevo):', JSON.stringify(R.slice(0, 6).map(r => r.d5)));

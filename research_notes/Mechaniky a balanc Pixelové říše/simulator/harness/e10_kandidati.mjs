@@ -1,0 +1,41 @@
+import { suite, suiteHead, runAll, table, pc, nm } from './pool.mjs'; import fs from 'node:fs';
+const rr = u => Math.sqrt(Math.min(1500, u / 2) / Math.PI);
+const L = []; const add = (g, name, S, B, mech, x = {}) => L.push({ g, name, spec: { S, B, mech: { forestBoth: 1, solid: true, pool: true, ...mech }, D: x.D ?? (x.ambush ? 45 : undefined), ...x } });
+const P2 = { mode: 'pincer', k: 2 }, SIDE = { mode: 'side', k: 2 }, H = { order: 'hold', ent: 1, held: true }, AMB = { mode: 'ambush', k: 2, share1: 0.5, ent: 1, held: true, order1: 'ambush' }, MAIN = { order: 'attackMain' }, SW = k => ({ mode: 'around', k });
+// A
+for (const [n, S, B] of [['S one army, head-on', {}, {}], ['S pincer v B one army', P2, {}], ['S one army v B pincer', H, P2], ['S ambush v B one army', AMB, MAIN]]) add('A. Summed mass only', n, S, B, {}, n.includes('ambush') ? { ambush: 1 } : {});
+// C
+const FT = { 'spread': k => ({ type: 'spread', k }), 'spread, dead zone 0.3': k => ({ type: 'spread', k, s0: 0.3 }), 'second army >75°, weighted by its strength': k => ({ type: 'pincer', k, weight: 'mass', q: 0.33 }) };
+for (const [fn, f] of Object.entries(FT)) { for (const k of [0.3, 0.5, 0.75]) for (const [n, S, B, x] of [['no play: S one army holds v B one army', H, {}], ['good play: S pincer v B one army', P2, {}], ['good play: S ambush v B one army', AMB, MAIN, { ambush: 1 }], ['counter: B two abreast v S pincer', P2, SIDE], ['B pincer v S one army', H, P2]]) add(`C. Flank bonus, rule "${fn}"`, `×${1 + k}; ${n}`, S, B, { flank: f(k) }, x);
+  for (const [n, S] of [['90/10 split', { mode: 'unequal', shares: [0.9, 0.1] }], ['8 armies', SW(8)], ['20 armies', SW(20)], ['40 armies', SW(40)]]) add(`C. Flank bonus, rule "${fn}"`, `×1.5; exploit test: S as ${n}`, S, {}, { flank: f(0.5) }); }
+// D
+const forest = { type: 'disc', t: 1, add: 12 };
+for (const q of [0.75, 0.6, 0.5]) add('D. Forest protects only an army that has held there ≥3 s', `×${q}; good play: S holds in forest, B attacks`, H, {}, { forestArmy: 1 - q, forestHoldOnly: 'pre' }, { terrain: forest });
+for (const [n, S, B, x] of [['no play: S attacks out of the forest', {}, {}, {}], ['counter: B pincer', H, P2, {}], ['counter: B pincer + flank ×1.5', H, P2, { flank: FT.spread(0.5) }], ['B presses Hold on contact', H, { order: 'attackHold' }, {}], ['exploit test: S as 4 abreast holding', { ...H, mode: 'side', k: 4 }, {}, {}], ['exploit test: S as 8 abreast holding', { ...H, mode: 'side', k: 8 }, {}, {}]]) add('D. Forest protects only an army that has held there ≥3 s', `×0.6; ${n}`, S, B, { forestArmy: 0.4, forestHoldOnly: 'pre', ...x }, { terrain: forest });
+for (const u of [50, 1000]) add('D. Forest protects only an army that has held there ≥3 s', `×0.6; S=${u} holds in forest, B attacks`, { ...H, units: u }, {}, { forestArmy: 0.4, forestHoldOnly: 'pre' }, { terrain: forest });
+// E
+const E = (m, fo = true) => ({ ent: { max: m, time: m / 0.03, rule: 'order', frontOnly: fo } });
+for (const m of [0.2, 0.25, 0.35]) add('E. Digging in, −3 %/s', `max −${m * 100} %; good play: S dug in, B head-on`, H, {}, E(m));
+for (const [n, S, B, x, sp] of [['S orders Hold only when B is 20 cells away', { order: 'hold' }, {}, {}, { D: 20 + rr(200) * 2 }], ['counter: B pincer, all-round digging', H, P2, E(0.25, false)], ['counter: B pincer, front-only digging', H, P2, { flank: FT.spread(0) }], ['counter: B pincer, front-only + flank ×1.5', H, P2, { flank: FT.spread(0.5) }], ['S reserve strikes the pincer (ambush), flank ×1.5', AMB, P2, { flank: FT.spread(0.5) }, { ambush: 1 }], ['exploit test: S as 8 abreast dug in', { ...H, mode: 'side', k: 8 }, {}, {}]]) add('E. Digging in, −3 %/s', `max −25 %; ${n}`, S, B, { ...E(0.25), ...x }, sp ?? {});
+// F
+const R = (X, Xs, x = {}) => ({ flank: { type: 'spread', k: 0 }, morale: { X, mf: X / Xs - 1, T: 9, speed: 1.25, deal: 0.25, takes: 1.5, regen: 1 / 30, ...x } });
+for (const [X, Xs] of [[0.35, 0.2], [0.4, 0.225], [0.45, 0.25]]) for (const [n, S, B, x] of [['no play: one v one', H, {}], ['good play: S pincer', P2, {}], ['good play: S ambush', AMB, MAIN, { ambush: 1 }], ['B pincer v S one army', H, P2]]) add('F. Rout (win = the other side breaks first)', `breaks at ${X * 100} %, surrounded ${Xs * 100} %; ${n}`, S, B, R(X, Xs), x);
+for (const [n, S, B] of [['counter: B two abreast v S pincer', P2, SIDE], ['exploit test: S as 8 armies', SW(8), {}], ['exploit test: S as 20 armies', SW(20), {}]]) add('F. Rout (win = the other side breaks first)', `breaks at 40 %, surrounded 22.5 %; ${n}`, S, B, R(0.4, 0.225));
+// G
+const G_ = (c, d, x = {}) => ({ charge: { c, dur: d, recharge: 0, cd: 15, minMove: 8 }, ...x });
+for (const [c, d] of [[0.5, 4], [1, 4], [1, 5]]) for (const [n, S, B] of [['S charges, B stands', {}, { order: 'hold' }], ['both charge', {}, {}], ['S strikes 5 s, withdraws 10 s, repeats; B stands', { order: 'hitrun', hit: d, rest: 10 }, { order: 'hold' }], ['same, B pursues', { order: 'hitrun', hit: d, rest: 10 }, {}]]) add('G. Charge, 15 s cooldown, needs 8 cells of run-up', `×${1 + c} for ${d} s; ${n}`, S, B, G_(c, d), { gap: 20, maxT: 4000 });
+for (const [n, S, B, x] of [['S strikes and withdraws, standing army cancels the charge', { order: 'hitrun', hit: 5, rest: 10 }, { order: 'hold' }, { chargeBrace: true }], ['S ambush, both can charge', AMB, MAIN, {}], ['exploit test: S as 8 armies, B stands', SW(8), { order: 'hold' }, {}], ['exploit test: S as 20 armies, B stands', SW(20), { order: 'hold' }, {}]]) add('G. Charge, 15 s cooldown, needs 8 cells of run-up', `×2 for 5 s; ${n}`, S, B, { ...G_(1, 5), ...x }, { gap: 20, maxT: 4000, ...(n.includes('ambush') ? { ambush: 1 } : {}) });
+// H
+const sw = (w, off = 0) => ({ type: 'belt', t: 3, w, off });
+for (const [sp, x] of [[0.75, 0.25], [0.5, 0.25], [0.5, 0.5]]) add('H. Swamp (share of army standing in it)', `belt 16 cells, speed ×${sp}, losses up to ×${1 + x}; S waits at the far edge`, H, {}, { swampArmy: x, swampSpeed: sp }, { D: 55, terrain: sw(16) });
+for (const [n, S, B, t, m] of [['S itself stands in the swamp', H, {}, { type: 'disc', t: 3, add: 3 }, {}], ['counter: B goes around, pincer from the dry side', H, P2, sw(16), {}], ['counter: B goes around entirely', H, {}, { type: 'belt', t: 3, w: 16, off: 200 }, {}], ['+ cap K=20, halved inside swamp', H, {}, sw(16), { engaged: { mode: 'cap', K: 20, per: 'total', swampK: 0.5 } }], ['cap K=20 only, no swamp effect on it', H, {}, sw(16), { engaged: { mode: 'cap', K: 20, per: 'total' } }]]) add('H. Swamp (share of army standing in it)', `speed ×0.5, losses up to ×1.5; ${n}`, S, B, { swampArmy: 0.5, swampSpeed: 0.5, ...m }, { D: 55, terrain: t });
+for (const c of L) delete c.spec.ambush;
+await suite(L, { n: 10 });
+let md = ''; for (const g of [...new Set(L.map(c => c.g))]) md += `\n### ${g}\n` + table(suiteHead, L.filter(c => c.g === g).map(c => c.row));
+// jak velký je "rozptyl směrů" v obyčejném čelním boji
+let cf = []; for (const u of [50, 200, 1000]) for (const r of [1, 1.5, 2, 3]) cf.push({ name: `${u} v ${u * r} head-on`, spec: { S: { units: u }, B: { units: u * r }, mech: { pool: true, flank: { type: 'spread', k: 0 } } } }); for (const r of [1, 1.5, 2]) cf.push({ name: `200 as pincer v ${200 * r}`, spec: { S: { units: 200, ...P2 }, B: { units: 200 * r, order: 'hold' }, mech: { pool: true, flank: { type: 'spread', k: 0 } } } });
+await runAll(cf, 10); md += '\n### Average spread of contact directions (0 = one side, 1 = all round)\n' + table(['fight', 'n', 'spread on S', 'spread on B', 'share of S outline in contact', 'share of B outline in contact'], cf.map(c => [c.name, c.n, nm(c.agg.flS, 2), nm(c.agg.flB, 2), nm(c.agg.shS, 2), nm(c.agg.shB, 2)]));
+// pronásledování po zlomení
+cf = []; for (const X of [0.35, 0.45]) for (const sp of [1, 1.25]) for (const tk of [1, 1.5]) for (const T of [120, 400]) cf.push({ name: `breaks at ${X * 100} %, flight speed ×${sp}, losses in flight ×${tk}; state ${T} s after start`, spec: { playOn: true, idleMax: 999, maxT: T, S: { units: 200 }, B: { units: 300 }, mech: { forestBoth: 1, pool: true, ...R(X, X / 1.8, { speed: sp, takes: tk }) } } });
+await runAll(cf, 10); md += '\n### 200 v 300 with rout, winner keeps attacking\n' + table(['rule', 'n', 'S left', 'B left', 'contact s'], cf.map(c => [c.name, c.n, pc(c.agg.sp), pc(c.agg.bp), nm(c.agg.t, 0)]));
+fs.writeFileSync('results/e10.md', md); console.log(md);

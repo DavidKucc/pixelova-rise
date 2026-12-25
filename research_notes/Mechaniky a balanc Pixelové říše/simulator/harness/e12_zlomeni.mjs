@@ -1,0 +1,8 @@
+import { suite, suiteHead, table } from './pool.mjs'; import fs from 'node:fs';
+const base = { forestBoth: 1, solid: true, pool: true, capAdv: 2, flank: { type: 'pincer', k: 0.5, weight: 'mass', q: 0.33 }, ent: { max: 0.25, time: 8.33, rule: 'order', frontOnly: true }, forestArmy: 0.4, forestHoldOnly: 'pre' };
+const P = { mode: 'pincer', k: 2 }, SIDE = { mode: 'side', k: 2 }, H = { order: 'hold', ent: 1, held: true }, AMB = { mode: 'ambush', k: 2, share1: 0.5, ent: 1, held: true, order1: 'ambush' }, MAIN = { order: 'attackMain' }, wood = { type: 'disc', t: 1, add: 3 };
+const SIT = { 'S dug in, open v B head-on': [H, {}], 'S ambush v B head-on': [AMB, MAIN], 'S ambush v B two abreast': [AMB, SIDE], 'S dug in, open v B pincer': [H, P], 'S dug in, in forest v B pincer': [H, P, wood], 'S pincer v B one army attacking': [P, {}], 'S pincer v B dug in': [P, H] };
+const L = []; for (const [X, Xs] of [[0.4, 0.4], [0.4, 0.3], [0.4, 0.225], [0.5, 0.35], [0.6, 0.45]]) for (const [s, [S, B, t]] of Object.entries(SIT)) L.push({ c: `${X * 100} % / ${Xs * 100} %`, s, name: s, spec: { S, B, D: 45, terrain: t, axis: !!t, maxT: 3000, mech: { ...base, morale: { X, mf: X / Xs - 1, T: 9, speed: 1.25, deal: 0.25, takes: 1.5, regen: 1 / 30 } } } });
+await suite(L, { n: 10 }); const cs = [...new Set(L.map(l => l.c))];
+const md = '\n### Rout thresholds on top of P2: break-even B:S (and seconds of contact until one side breaks at 1:1)\n' + table(['situation', ...cs.map(c => 'breaks at / surrounded ' + c)], Object.keys(SIT).map(s => [s, ...cs.map(c => { const l = L.find(l => l.c === c && l.s === s); return l.row[6].replace(/\*/g, '') + ` (${l.row[5].split('/')[0]} s)`; })]));
+fs.writeFileSync('results/e12.md', md); console.log(md);

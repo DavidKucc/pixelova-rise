@@ -1,0 +1,41 @@
+// Napodobenina Firebase Realtime Database pro testy. Přenos zpráv dodá okolí přes globalThis.__fbTransport:
+// { id, send(op), onmessage } ; ops: {t:'set',p,v} {t:'update',p,v} {t:'od',p,v} {t:'odc',p}
+const T = globalThis.__fbTransport;
+let cache = {}, ready = false; const waiting = [], listeners = new Set(); let offset = T.offset ?? 0, connected = false; const connListeners = new Set(), queued = [];
+const split = p => p.split('/').filter(Boolean);
+const clone = v => v === undefined ? null : JSON.parse(JSON.stringify(v));
+export function getAt(tree, parts) { let n = tree; for (const k of parts) { if (n === null || typeof n !== 'object' || !(k in n)) return null; n = n[k]; } return n ?? null; }
+function prune(v) { if (v === null || v === undefined) return null; if (typeof v !== 'object') return v; const o = {}; let any = false; for (const k in v) { const c = prune(v[k]); if (c !== null) { o[k] = c; any = true; } } return any ? o : null; }
+export function putAt(tree, parts, v) { v = prune(v); if (parts.length === 0) return v ?? {}; const trail = []; let n = tree; for (let i = 0; i < parts.length - 1; i++) { trail.push([n, parts[i]]); if (typeof n[parts[i]] !== 'object' || n[parts[i]] === null) { if (v === null) return tree; n[parts[i]] = {}; } n = n[parts[i]]; } const last = parts[parts.length - 1]; if (v === null) delete n[last]; else n[last] = v; if (v === null) for (let i = trail.length - 1; i >= 0; i--) { const [o, k] = trail[i]; if (Object.keys(o[k]).length === 0) delete o[k]; } return tree; }
+// stejné chyby jako opravdová knihovna
+function check(v, path) { if (v === undefined) throw new Error(`set failed: value argument contains undefined in property '${path}'`); if (typeof v === 'number' && !Number.isFinite(v)) throw new Error(`set failed: value argument contains ${v} in property '${path}'`); if (typeof v === 'function') throw new Error('contains a function'); if (v && typeof v === 'object') for (const k in v) { if (/[.#$/[\]]/.test(k) && k !== '.sv') throw new Error(`contains an invalid key (${k}) in ${path}`); check(v[k], path + '.' + k); } }
+const stamp = v => { if (v && typeof v === 'object') { if (v['.sv'] === 'timestamp') return Date.now() + offset; const o = {}; for (const k in v) o[k] = stamp(v[k]); return o; } return v; };
+class Snap { constructor(ref, v) { this.ref = ref; this.key = ref.key; this._v = v; } val() { return toJs(clone(this._v)); } exists() { return this._v !== null && this._v !== undefined; } forEach(f) { for (const k of Object.keys(this._v || {}).sort()) f(new Snap(child(this.ref, k), this._v[k])); } hasChildren() { return !!this._v && typeof this._v === 'object'; } }
+// klíče 0..n se vrací jako pole
+function toJs(v) { if (!v || typeof v !== 'object') return v; const ks = Object.keys(v); for (const k of ks) v[k] = toJs(v[k]); if (ks.length && ks.every(k => /^\d+$/.test(k))) { const max = Math.max(...ks.map(Number)); if (max < 2 * ks.length) { const a = []; for (let i = 0; i <= max; i++) a[i] = v[i] ?? null; return a; } } return v; }
+const mkRef = path => ({ _p: split(path), path, get key() { return this._p.at(-1) ?? null; }, toString() { return 'fake://' + path; } });
+export const initializeApp = () => ({}); export const getDatabase = () => ({ fake: true }); export const getAnalytics = () => ({});
+export const ref = (db, path = '') => mkRef(path); export const child = (r, k) => mkRef([...r._p, ...split(k)].join('/'));
+export const serverTimestamp = () => ({ '.sv': 'timestamp' });
+export const stats = { sent: 0, bytesOut: 0, received: 0, bytesIn: 0 }; globalThis.__fbStats = stats;
+function apply(op) { const affected = []; if (op.t === 'set') { cache = putAt(cache, split(op.p), clone(op.v)); affected.push(split(op.p)); } else if (op.t === 'update') for (const k in op.v) { const p = [...split(op.p), ...split(k)]; cache = putAt(cache, p, clone(op.v[k])); affected.push(p); } for (const l of [...listeners]) if (affected.some(a => a.every((k, i) => i >= l.parts.length || l.parts[i] === k))) l.fire(); }
+let seq = 0; const pending = new Map();
+function send(op) { op.v = stamp(clone(op.v)); op.id = T.id + ':' + (++seq); const s = JSON.stringify(op); stats.sent++; stats.bytesOut += s.length; apply(op); return new Promise(r => { pending.set(op.id, r); if (connected) T.send(op); else queued.push(op); }); } // bez spojení zápis počká jako v opravdové knihovně
+export const set = (r, v) => { check(v, r.path); return send({ t: 'set', p: r.path, v }); };
+export const update = (r, v) => { check(v, r.path); return send({ t: 'update', p: r.path, v }); };
+export const remove = r => send({ t: 'set', p: r.path, v: null });
+const ABC = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz'; let lastT = 0, lastR = 0;
+function pushKey() { let t = Date.now() + offset; if (t <= lastT) { t = lastT; lastR++; } else lastR = Math.floor(Math.random() * 1e9); lastT = t; let a = ''; for (let i = 0; i < 8; i++) { a = ABC[t % 64] + a; t = Math.floor(t / 64); } let b = '', r = lastR; for (let i = 0; i < 12; i++) { b = ABC[r % 64] + b; r = Math.floor(r / 64); } return a + b; }
+export const push = (r, v) => { const n = child(r, pushKey()); const p = v === undefined ? Promise.resolve(n) : set(n, v).then(() => n); n.then = (a, b) => { delete n.then; return p.then(a, b); }; n.catch = f => p.catch(f); return n; };
+function listen(r, make, opt) { const l = { parts: r._p, on: true }; l.fire = make(l); listeners.add(l); const off = () => { l.on = false; listeners.delete(l); }; l.off = off; const start = () => l.on && l.fire(true); if (ready) queueMicrotask(start); else waiting.push(start); return off; }
+const special = r => r.path.startsWith('.info/') ? (r.path.endsWith('serverTimeOffset') ? offset : connected) : undefined;
+export const onValue = (r, cb, a, b) => { const opt = (typeof a === 'object' ? a : b) || {}; if (r.path === '.info/connected') { const l = () => cb(new Snap(r, connected)); connListeners.add(l); queueMicrotask(l); return () => connListeners.delete(l); } if (special(r) !== undefined) { queueMicrotask(() => cb(new Snap(r, special(r)))); return () => {}; } let last; return listen(r, l => first => { const v = getAt(cache, r._p), j = JSON.stringify(v); if (!first && j === last) return; last = j; if (opt.onlyOnce) l.off(); cb(new Snap(r, clone(v))); }); };
+export const get = r => new Promise(res => { onValue(r, res, { onlyOnce: true }); });
+const children = kind => (r, cb) => { let known = {}; return listen(r, () => () => { const v = getAt(cache, r._p) || {}; const now = typeof v === 'object' ? v : {}; const old = known; known = {}; for (const k in now) known[k] = JSON.stringify(now[k]); if (kind === 'removed') { for (const k in old) if (!(k in now)) cb(new Snap(child(r, k), JSON.parse(old[k]))); return; } for (const k of Object.keys(now).sort()) if (kind === 'added' ? !(k in old) : (k in old && old[k] !== known[k])) cb(new Snap(child(r, k), clone(now[k]))); }); };
+export const onChildAdded = children('added'), onChildChanged = children('changed'), onChildRemoved = children('removed');
+export const off = r => { for (const l of [...listeners]) if (l.parts.join('/') === r.path) l.off(); };
+export const onDisconnect = r => ({ remove: () => { T.send({ t: 'od', p: r.path, v: null }); return Promise.resolve(); }, set: v => { T.send({ t: 'od', p: r.path, v: stamp(v) }); return Promise.resolve(); }, cancel: () => { T.send({ t: 'odc', p: r.path }); return Promise.resolve(); } });
+export const goOffline = () => {}, goOnline = () => {};
+export const enableLogging = () => {}, query = r => r, limitToLast = () => ({}), orderByKey = () => ({}), startAfter = () => ({});
+T.onmessage = m => { stats.received++; stats.bytesIn += JSON.stringify(m).length; if (m.t === 'conn') { connected = m.v; for (const l of [...connListeners]) l(); return; } if (m.t === 'init') { cache = m.v || {}; const again = ready; ready = true; if (again) { for (const op of queued) { if (op.t === 'set') cache = putAt(cache, split(op.p), clone(op.v)); } for (const l of [...listeners]) l.fire(); } for (const f of waiting.splice(0)) f(); connected = true; for (const op of queued.splice(0)) T.send(op); for (const l of [...connListeners]) l(); return; } if (m.id && pending.has(m.id)) { pending.get(m.id)(); pending.delete(m.id); return; } apply(m); };
+T.start?.();

@@ -1,0 +1,8 @@
+// síťový režim beze změny pohybu + výkon kroku
+import { load, print } from './env.mjs';
+const ver = process.argv[2]; const H = await load(ver); const { G, U, A, gameState } = H; const real = Date.now;
+await H.start({ empty: true, seed: 2 }); H.ai().activeExpeditions = []; for (let i = 0; i < 400; i++) U.createStructure('village', 200, i, 3, 1, { name: 'z', cost: 0 }, null);
+gameState.currentLobbyId = 'test'; let clock = real(); Date.now = () => clock; const e = H.army('local_player', 180, 200, 200, 230, 210); e.startTime = clock; e.duration = 25000; e.isHolding = false; const tr = [];
+H.run(24, t => { clock += 1000 / 30; if (Math.round(t * 30) % 120 === 0) tr.push(`${e.x.toFixed(2)}/${e.y.toFixed(2)}/${e.cells?.length}/${e.seed ?? '-'}`.replace(/\/[^/]*$/, '')); }); print(`v${ver} síť, dráha přes zeď: ${tr.join(' ')}`); gameState.currentLobbyId = null; Date.now = real;
+for (const [n, stuck] of [['volná mapa, 40 armád', false], ['40 armád natlačených na zeď', true]]) { await H.start({ empty: true, seed: 4 }); H.ai().activeExpeditions = []; if (stuck) for (let i = 0; i < 400; i++) U.createStructure('village', 200, i, 3, 1, { name: 'z', cost: 0 }, null);
+  for (let i = 0; i < 40; i++) H.army(i % 2 && !stuck ? 'ai_1' : 'local_player', stuck ? 180 : 60 + (i % 8) * 38, 10 + (stuck ? i * 9.5 : 40 + (i >> 3) * 60), 300, stuck ? 260 : 200, stuck ? 10 + i * 9.5 : 200); H.run(10); for (const x of H.me().activeExpeditions) x.isHolding = false; let worst = 0; const t0 = real(), h0 = process.hrtime.bigint(); let k = 0; H.run(2.5, () => { k++; }); print(`v${ver} výkon, ${n}: ${(Number(process.hrtime.bigint() - h0) / 1e6 / k).toFixed(3)} ms na snímek`); }

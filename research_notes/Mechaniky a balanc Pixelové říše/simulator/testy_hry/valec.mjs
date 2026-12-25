@@ -1,0 +1,16 @@
+// „Člověk“ s jednou velkou armádou: do 3. minuty hraje jako počítač, pak spojí vojáky a chodí s nimi od místa k místu, na každém nechá hlídku.
+// node valec.mjs od do
+import { load, print } from './env.mjs'; const [,, lo, hi, what = ''] = process.argv; const H = await load(process.env.VER || '240'); const { gameState, G, g } = H; const imp = f => import(new URL(`file:///${process.env.HRA || 'C:/moje gamesa'}/js/modules/${f}.js`).href + '?v=' + (process.env.VER || '240')); const M = await imp('match'), GU = await imp('guards'), SU = await imp('supply'); const conf = Object.fromEntries(what.split(',').filter(Boolean).map(x => { const [a, b] = x.split('='); return [a, +b]; })); const R = [];
+for (let s = +lo; s <= +hi; s++) { await H.start({ ai: true, seed: s, players: { ai_1: { name: 'Válec' }, ai_2: { name: 'AI' } } }); const [p, q] = Object.values(gameState.players); globalThis.__slow = { [q.id]: conf }; let next = 0; const M2 = {}; const sites = M.allSites().map(x => ({ x, m: G.centreOf(x) })); const base = [...gameState.structures.values()].find(x => x.type.includes('base') && x.ownerId === p.id), h = G.centreOf(base);
+  H.run(1520, () => { if (gameState.matchOver) return false; const T = gameState.matchTime; const m = Math.round(T); if (m % 120 === 0 && !M2[m]) M2[m] = [p, q].map(w => Math.round(w.units + w.activeExpeditions.reduce((a, e) => a + e.unitsLeft, 0))); if (T < 180) return; p.type = 'human'; if (T < next) return; next = T + 4;
+    // zlato: doly u armády zabere sama, zbytek do vojáků
+    const r = SU.affordableRecruits(p, p.gold); if (r > 0) g.buyUnits(p.id, r); const mine = p.activeExpeditions.filter(e => !e.garrison); const main = mine.filter(e => !e.post__).sort((a, b) => b.unitsLeft - a.unitsLeft)[0];
+    if (!main) { if (p.units >= 30) g.launchExpedition(p.id, 200, 200, p.units); return; }
+    for (const e of mine) if (e !== main && !e.post__ && (Math.hypot(e.targetX - main.x, e.targetY - main.y) > 12)) g.redirectExpedition(p.id, e.id, Math.round(main.x), Math.round(main.y));
+    if (p.units >= 25) g.launchExpedition(p.id, Math.round(main.x), Math.round(main.y), p.units);
+    const goal = sites.filter(o => o.x.ownerId !== p.id && !(GU.guardsOf(o.x) && GU.guardsOf(o.x).unitsLeft * 1.4 > main.unitsLeft)).sort((a, b) => Math.hypot(a.m.x - main.x, a.m.y - main.y) - Math.hypot(b.m.x - main.x, b.m.y - main.y))[0];
+    if (goal) { if (main.targetX !== Math.round(goal.m.x) || main.targetY !== Math.round(goal.m.y)) {
+        const here = sites.find(o => o.x.ownerId === p.id && Math.hypot(o.m.x - main.x, o.m.y - main.y) < 8); if (here && main.unitsLeft > 60 && !mine.some(e => e.post__ && Math.hypot(e.x - here.m.x, e.y - here.m.y) < 10)) { const n = p.activeExpeditions.length; g.splitExpedition(p.id, main.id, Math.round(here.m.x), Math.round(here.m.y), 15); const left = p.activeExpeditions[n]; if (left) left.post__ = true; }
+        g.redirectExpedition(p.id, main.id, Math.round(goal.m.x), Math.round(goal.m.y)); } }
+  }, 10); R.push({ s, w: gameState.matchOver?.winnerId === q.id ? 1 : 0, pts: [q.points, p.points].map(Math.round), M: Object.fromEntries(Object.entries(M2).map(([k, v]) => [k, [v[1], v[0]]])) }); }
+print(JSON.stringify(R));

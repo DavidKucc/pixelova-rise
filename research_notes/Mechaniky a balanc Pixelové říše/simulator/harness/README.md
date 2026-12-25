@@ -1,0 +1,1 @@
+Rerun (Node 26, no network): cd into this folder, then `node e0.mjs` (regression against original combat.js), `node e1_baseline.mjs` ... `node e12_zlomeni.mjs`. Tables are written to results/*.md. sim.mjs = engine and prototype rules, pool.mjs = worker threads and statistics.

@@ -1,0 +1,26 @@
+import { runAll, table, pc, nm } from './pool.mjs'; import fs from 'node:fs';
+const O = { orig: true }, r_ = u => Math.sqrt(Math.min(1500, u / 2) / Math.PI), abs = (c, k) => `${c.agg[k][0].toFixed(1)}±${c.agg[k][1].toFixed(1)}`;
+let md = '';
+// 1
+let cf = []; for (const mv of ['original movement', 'solid movement']) { const m = mv[0] === 's' ? { solid: true } : O; cf.push({ name: `open, ${mv}`, spec: { axis: true, S: { units: 500, order: 'hold' }, B: { units: 1500 }, D: 75, mech: m } }); for (const w of [6, 10, 16, 30]) cf.push({ name: `defender 20 cells behind pass ${w} wide, ${mv}`, spec: { S: { units: 500, order: 'hold' }, B: { units: 1500 }, D: 75, terrain: { type: 'corridor', w, len: 12, u0: -20 - 12 - Math.round(r_(500)) }, mech: m, maxT: 3000 } }); }
+cf.push({ name: '100 v 50 open', spec: { S: { units: 50 }, B: { units: 100 }, mech: O } });
+await runAll(cf, 10); md += '\n### Claim 1\n' + table(['case', 'n', 'S left', 'B left', 'B lost', 'contact s'], cf.map(c => [c.name, c.n, abs(c, 's'), abs(c, 'b'), (c.spec.B.units - c.agg.b[0]).toFixed(0), nm(c.agg.t, 0)]));
+// 2
+cf = []; for (const [n, m] of [['today', { }], ['summed mass', { pool: true }]]) { for (const bo of ['hold', 'attack']) { cf.push({ name: `${n}: 2×50 at the same time from opposite sides, 100 ${bo}s`, spec: { S: { units: 100, mode: 'pincer', k: 2 }, B: { units: 100, order: bo }, mech: m } });
+  cf.push({ name: `${n}: 2×50 side by side, 100 ${bo}s`, spec: { S: { units: 100, mode: 'side', k: 2 }, B: { units: 100, order: bo }, mech: m } }); }
+  cf.push({ name: `${n}: second 50 joins only after the first is dead`, spec: { S: { units: 100, mode: 'ambush', k: 2, share1: 0.5, off: 90 }, B: { units: 100, order: 'attackMain' }, mech: m, idleMax: 300 } }); }
+await runAll(cf, 10); md += '\n### Claim 2 (S = the two 50s, B = the 100)\n' + table(['case', 'n', 'S left', 'B left', 'contact s'], cf.map(c => [c.name, c.n, abs(c, 's'), abs(c, 'b'), nm(c.agg.t, 0)]));
+// 2b flank x1.5 podle rozptylu směrů
+cf = []; for (const type of ['spread', 'pincer']) for (const u of [100, 90, 80, 76]) for (const pool of [true, false]) cf.push({ name: `${type} ×1.5, ${pool ? 'summed mass' : 'per-pair mass'}: 2×${u / 2} v 100 holding`, spec: { S: { units: u, mode: 'pincer', k: 2 }, B: { units: 100, order: 'hold' }, mech: { pool, flank: { type, k: 0.5, weight: 'mass' } } } });
+await runAll(cf, 10); md += '\n### Claimed: 2×50 v 100 leaves ~48, 2×45 ~33, 2×40 ~13, 2×38 loses\n' + table(['case', 'n', 'S left', 'B left'], cf.map(c => [c.name, c.n, abs(c, 's'), abs(c, 'b')]));
+// 3
+cf = []; for (const d of [4, 8, 16, 24, 28, 32, 40]) for (const u of [50, 1000]) cf.push({ d, name: `ridge ${d} thick, ${u} units`, spec: { S: { units: 50, order: 'hold' }, B: { units: u, order: 'through', gu: 60 }, D: 90, terrain: { type: 'wall', u0: -30 - d, len: d }, trackPass: -30, stopOnPass: true, maxT: 60, mech: O } });
+await runAll(cf, 20); md += '\n### Claim 3\n' + table(['case', 'crossed', 'centre depth in ridge when most cells are on the far side (share of thickness)', 'seconds with zero cells'], cf.map(c => { const p = c.res.filter(r => r.passT > 0); const z = p.map(r => (r.passU + 30 + c.d) / c.d); const av = z.reduce((a, b) => a + b, 0) / z.length; return [c.name, `${p.length}/${c.n}`, av.toFixed(2), nm(c.agg.nocells)]; }));
+// 4 strop masy
+cf = []; const cap = (K, x = {}) => ({ solid: true, engaged: { mode: 'cap', K, per: 'total' }, ...x });
+cf.push({ exp: '66 left', name: 'K=14: 100 v 50', spec: { S: { units: 50 }, B: { units: 100 }, mech: cap(14) } }, { exp: '220 left', name: 'K=14: 400 v 200', spec: { S: { units: 200 }, B: { units: 400 }, mech: cap(14) } }, { exp: 'loses 348', name: 'K=20: 1500 v 500 holding, open', spec: { S: { units: 500, order: 'hold' }, B: { units: 1500 }, mech: cap(20) } });
+for (const [b, e] of [[1500, 'B wins, loses 581'], [1000, 'B wins, loses 661'], [750, 'S wins, loses 443'], [600, 'S wins, loses 336']]) cf.push({ exp: e, name: `K=20 + forest ×0.6 for holding S: ${b} v 500`, spec: { S: { units: 500, order: 'hold', held: true }, B: { units: b }, terrain: { type: 'disc', t: 1, add: 12 }, mech: cap(20, { forestBoth: 1, forestArmy: 0.4, forestHoldOnly: 'pre' }) } });
+for (const [b, e] of [[1500, 'B wins, loses 341'], [1000, 'B wins, loses 448'], [750, 'B wins, loses 596'], [600, 'S wins, loses 323']]) cf.push({ exp: e, name: `no cap + forest ×0.6 for holding S: ${b} v 500`, spec: { S: { units: 500, order: 'hold', held: true }, B: { units: b }, terrain: { type: 'disc', t: 1, add: 12 }, mech: { forestBoth: 1, forestArmy: 0.4, forestHoldOnly: 'pre' } } });
+for (const [u, e] of [[95, 'S wins, ~20 left'], [80, 'S loses']]) for (const bo of ['hold', 'attack']) cf.push({ exp: e, name: `charge ×2 for 5 s: ${u} charges 100 that ${bo}s (only S gets the bonus)`, spec: { S: { units: u }, B: { units: 100, order: bo }, mech: { charge: { c: 1, dur: 5, recharge: 0, cd: 15, minMove: bo === 'hold' ? 8 : 3 }, chargeOnlyS: true } } });
+await runAll(cf, 10); md += '\n### Other numeric claims\n' + table(['case', 'claimed', 'n', 'S left', 'B left', 'B lost', 'S lost', 'contact s'], cf.map(c => [c.name, c.exp, c.n, abs(c, 's'), abs(c, 'b'), (c.spec.B.units - c.agg.b[0]).toFixed(0), (c.spec.S.units - c.agg.s[0]).toFixed(0), nm(c.agg.t, 0)]));
+fs.writeFileSync('results/e8.md', md); console.log(md);

@@ -1,0 +1,31 @@
+// pravidla boje (v237) a krajiny (v238) na prázdné mapě
+import { load, print } from './env.mjs'; const VER = process.env.VER || '240', root = process.env.HRA || 'C:/moje gamesa';
+const H = await load(VER); const { g, G, C, U, A, gameState } = H; const imp = f => import('file:///' + root + '/js/modules/' + f + '.js?v=' + VER); const P = await imp('paths'), B = await imp('combat'), M = await imp('match'); let bad = 0;
+const ok = (n, v, info = '') => { if (!v) bad++; print(`${v ? 'OK   ' : 'CHYBA'} ${n} ${info}`); }; const ME = 'local_player', AI = 'ai_1';
+const clean = async (seed = 1) => { await H.start({ empty: true, seed }); for (const p of [H.me(), H.ai()]) { p.activeExpeditions = []; p.units = 0; } P.preparePaths(); };
+const fill = (x0, y0, x1, y1, t) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { G.terrain[y * 400 + x] = t; if (t === 4) G.solid[y * 400 + x] = 1; } P.preparePaths(); };
+const near = (a, b, t) => Math.abs(a - b) <= t;
+// zakopání
+await clean(); let e = H.army(ME, 150, 150, 100, 200, 150); H.run(1); g.toggleHold(ME, e.id); H.run(5); ok('zakopává se 3 % za sekundu', near(e.dug, 0.15, 0.01), e.dug.toFixed(2)); H.run(5); ok('nejvýš 25 %', e.dug === 0.25);
+g.toggleHold(ME, e.id); H.run(0.5); ok('kdo se zvedne, o zakopání přijde', e.dug === 0 && !e.isHolding); g.toggleHold(ME, e.id); H.run(3); const d0 = e.dug; H.army(AI, e.x + 14, e.y, 100, e.x, e.y); H.run(4); ok('v boji už se dál nezakopává, ale co má, to platí', e.contactN > 0 && e.dug >= d0 && e.dug < 0.2, `${d0.toFixed(2)} -> ${e.dug.toFixed(2)}`);
+g.redirectExpedition(ME, e.id, 100, 150); H.run(0.2); ok('nový rozkaz zakopání ruší', e.dug === 0);
+await clean(); fill(170, 100, 180, 200, 4); fill(100, 90, 300, 99, 4); fill(100, 201, 300, 210, 4); e = H.army(ME, 160, 150, 60, 160, 150); e.isHolding = false; for (let i = 100; i <= 200; i += 4) U.createStructure('village', 140, i, 4, 4, { name: 'z', cost: 0 }, null); e.targetX = 120; e.route = null; H.run(20); ok('armáda zastavená překážkou se nezakopává', e.blocked && !(e.dug > 0), `blocked ${e.blocked} dug ${e.dug}`);
+// bok
+await clean(); let v = H.army(AI, 200, 200, 200); H.army(ME, 180, 200, 100, 200, 200); H.run(9); ok('jeden útočník bok nenapadá', v.contactN > 0 && v.flank === 0); H.army(ME, 220, 200, 100, 200, 200); H.run(9); ok('druhý z opačné strany ano', v.flank === 1, `ztráty ×${v.lossFactor?.toFixed(2)}`);
+await clean(); v = H.army(AI, 200, 200, 200); H.army(ME, 180, 200, 100, 200, 200); H.army(ME, 216, 200, 5, 200, 200); H.run(8); ok('5 vojáků jako návnada skoro nic', v.flank < 0.1, v.flank.toFixed(2));
+await clean(); v = H.army(AI, 200, 200, 200); H.army(ME, 180, 194, 100, 200, 200); H.army(ME, 180, 208, 100, 200, 200); H.run(9); ok('dvě vedle sebe bok nenapadají', v.contacts.length === 2 && v.flank === 0, `${v.contacts.length} dotyky`);
+// odpoutání
+await clean(); e = H.army(ME, 200, 200, 100, 230, 200); H.army(AI, 218, 200, 100); H.run(8); const cn = e.contactN; g.redirectExpedition(ME, e.id, 150, 200); let x0 = e.x; H.run(0.5); ok('odpoutání z boje na 70 % rychlosti', cn > 0 && near((x0 - e.x) / 0.5, 1.4, 0.15), `${((x0 - e.x) / 0.5).toFixed(2)} políčka/s`);
+// les
+await clean(); fill(180, 180, 220, 220, 1); e = H.army(ME, 200, 200, 100, 200, 201); e.isHolding = false; H.run(2); ok('do 3 s les nekryje', B.forestCover(e) === 0 && e.inForest === 1); H.run(3); ok('po 3 s stání kryje celou', B.forestCover(e) === 1 && near(B.frontalLoss(e), 0.6, 0.001), `×${B.frontalLoss(e).toFixed(2)}`);
+v = H.army(AI, 200, 190, 100, 200, 201); v.isHolding = false; H.run(5); ok('útočník v lese krytý není, obránce zůstává', B.forestCover(v) === 0 && B.forestCover(e) > 0.9 && e.contactN > 0); g.redirectExpedition(ME, e.id, 200, 150); H.run(0.3); ok('kdo se hne, o krytí přijde', B.forestCover(e) === 0);
+// bažina
+for (const [u, want] of [[100, 1.5], [800, 0.8], [475, 1.15]]) { await clean(); fill(100, 100, 300, 300, 3); e = H.army(ME, 150, 200, u, 280, 200); e.isHolding = false; H.run(2); x0 = e.x; H.run(4); ok(`bažina: ${u} vojáků`, near((e.x - x0) / 4, want, 0.03), `${((e.x - x0) / 4).toFixed(2)} políčka/s`); }
+ok('bažina zvětší ztráty o čtvrtinu', near(B.frontalLoss(e), 1.25, 0.001)); await clean(); fill(170, 150, 230, 250, 3); const r1 = P.findRoute(150, 200, 250, 200, 100), r2 = P.findRoute(150, 200, 250, 200, 1500); ok('malý oddíl jde bažinou, velká armáda ji obejde', r1.points.length === 1 && r2.points.length > 1, `${r1.cost.toFixed(0)} / ${r2.cost.toFixed(0)} políček`);
+// hory
+await clean(); fill(195, 0, 206, 180, 4); fill(195, 197, 206, 399, 4); e = H.army(ME, 150, 100, 400, 250, 100); e.isHolding = false; let through = false, leak = 0; const t = H.run(200, () => { if (Math.abs(e.x - 200) < 1 && e.y > 180 && e.y < 197) through = true; if (!through && e.cells?.some(c => c % 400 > 206)) { const w = e.cells.filter(c => c % 400 > 206).length; if (e.y < 170) leak = Math.max(leak, w); } return e.arrived ? false : undefined; }); ok('armáda obejde hřeben průsmykem', e.arrived && through && leak === 0, `za ${t.toFixed(0)} s, přes hřeben prosáklo ${leak}`);
+g.redirectExpedition(ME, e.id, 200, 100); ok('rozkaz doprostřed hor míří na jejich okraj', G.terrain[e.targetY * 400 + e.targetX] !== 4 && Math.abs(e.targetX - 200) <= 8, `[${e.targetX}, ${e.targetY}]`);
+await clean(); fill(200, 0, 211, 399, 4); H.me().gold = 1000; U.createStructure('mine', 214, 200, 2, 2, { name: 'Důl', cost: 100 }, null, 'M'); e = H.army(ME, 185, 200, 800, 198, 200); e.isHolding = false; H.run(15); ok('přes hřeben se důl nezabere', gameState.structures.get('M').ownerId === null, `armáda na ${e.x.toFixed(0)}, poloměr ${A.armyRadius(e).toFixed(0)}`);
+// tenký průsmyk a dlouhá armáda: zůstane vcelku
+await clean(); fill(195, 0, 206, 191, 4); fill(195, 208, 206, 399, 4); e = H.army(ME, 160, 200, 1500, 240, 200); e.isHolding = false; let apart = 0; H.run(60, () => { if (!e.cells?.length) return; const S = new Set(e.cells), st = [e.cells[0]], seen = new Set(st); while (st.length) { const c = st.pop(); for (const n of [c - 1, c + 1, c - 400, c + 400]) if (S.has(n) && !seen.has(n)) { seen.add(n); st.push(n); } } if (seen.size !== S.size) apart++; }, 10); ok('1500 vojáků projde průsmykem 16 vcelku', e.arrived && apart === 0, `roztržená v ${apart} krocích`);
+print(bad ? `CHYB: ${bad}` : 'všechno v pořádku');

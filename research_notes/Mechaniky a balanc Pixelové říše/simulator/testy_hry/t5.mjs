@@ -1,0 +1,18 @@
+// doly, obléhání, slučování, dělení u zdi, šikmá zeď
+import { load, print } from './env.mjs';
+const ver = process.argv[2]; const H = await load(ver); const { g, G, U, C, gameState } = H; const ok = (n, v) => print(`v${ver} ${v === true ? 'OK   ' : v === false ? 'CHYBA' : '     '} ${n}${typeof v === 'string' ? ': ' + v : ''}`);
+let types = {}; for (let s = 1; s <= 5; s++) { await H.start({ seed: s }); for (const q of gameState.structures.values()) { const k = q.type.replace('owned_', ''); types[k] = (types[k] || 0) + 1; } } ok('budovy na 5 mapách', JSON.stringify(types));
+const mine = (x, y, owner = null) => { U.createStructure('mine', x, y, 2, 2, { name: 'důl', income: 1, cost: 100 }, owner, 'M' + x); return gameState.structures.get('M' + x); };
+await H.start({ empty: true }); H.ai().activeExpeditions = []; let me = H.me(); me.gold = 1000; const m = mine(100, 60);
+g.revealMapAround(90, 60, 40, 'local_player'); g.captureStructure('local_player', m.id); ok('důl nejde koupit bez armády', m.ownerId === null && me.gold === 1000);
+H.army('local_player', 80, 63, 30, 110, 63).isHolding = false; H.run(20, () => { me.income = 0; }); ok('průchod kolem: důl se koupil za 100', m.ownerId === 'local_player'); const po = me.gold; g.captureStructure('local_player', m.id); ok('vlastní důl nejde zaplatit podruhé', me.gold === po);
+// příjem z dolu: stejný pro AI i pro člověka (souměrná místa)
+await H.start({ empty: true }); mine(330, 340, 'ai_1'); mine(74, 64, 'local_player'); g.revealMapAround(340, 345, 40, 'ai_1'); g.revealMapAround(60, 60, 40, 'local_player'); const a0 = H.ai().gold, b0 = H.me().gold; H.run(120); ok('za 2 min z jednoho dolu', `AI +${H.ai().gold - a0} zlata, já +${H.me().gold - b0}`);
+// obléhání
+for (const [n, atk, def] of [['400 proti 100', 400, 100], ['100 proti 200', 100, 200]]) { await H.start({ empty: true }); const b = [...gameState.structures.values()].find(q => q.ownerId === 'ai_1'); H.army('ai_1', b.x + 3, b.y - 5, def); const A = H.army('local_player', b.x + 3, b.y - 50, atk, b.x + 3, b.y + 3); let early = false; H.run(300, () => { if (H.ai().defeated && H.ai().activeExpeditions.length) early = true; }); ok(`základna ${n}`, `${H.ai().defeated ? 'padla' : 'ubráněna'}, útočník ${H.me().activeExpeditions.length ? Math.round(A.unitsLeft) : 0}, dobyta před pádem obrany: ${early}`); }
+// sloučení
+await H.start({ empty: true, seed: 3 }); H.ai().activeExpeditions = []; const L = [H.army('local_player', 150, 150, 300, 200, 200), H.army('local_player', 250, 150, 300, 200, 200), H.army('local_player', 200, 260, 1500, 200, 200)]; H.run(60); ok('tři armády se sloučily do jedné', H.me().activeExpeditions.length === 1 && Math.round(L[0].unitsLeft) === 2100);
+// dělení u zdi a šikmá zeď
+const wall = f => { for (let i = 60; i < 340; i++) f(i); };
+let thr = 0; for (let s = 1; s <= 10; s++) { await H.start({ empty: true, seed: s }); H.ai().activeExpeditions = []; wall(i => U.createStructure('village', 200, i, 1, 1, { name: 'z', cost: 0 }, null)); const w = H.army('local_player', 180, 200, 400, 240, 200 + s); H.run(20); for (let k = 0; k < 3; k++) { g.splitExpedition('local_player', w.id, 240, 200, 50); H.run(15); } if (H.me().activeExpeditions.some(x => x.cells.some(i => i % 400 > 200))) thr++; } ok('dělení u tenké zdi: prošlo z 10', String(thr));
+thr = 0; for (let s = 1; s <= 10; s++) { await H.start({ empty: true, seed: s }); H.ai().activeExpeditions = []; wall(i => U.createStructure('village', i, i, 1, 1, { name: 'z', cost: 0 }, null)); const w = H.army('local_player', 210 + s, 190, [1, 30, 400][s % 3], 180, 225); H.run(40); if (w.cells.some(i => (i / 400 | 0) > i % 400)) thr++; } ok('šikmá zeď z rohů: prošlo z 10', String(thr));

@@ -1,0 +1,2 @@
+# zápasy AI: bash zapasy.sh jmeno od do [adresar_varianty]  (14 procesů)
+name=$1; lo=$2; hi=$3; dir=$4; rm -f "$name".*.txt; n=14; k=$(( (hi-lo+1+n-1)/n )); for ((i=0;i<n;i++)); do a=$((lo+i*k)); b=$((a+k-1)); [ $b -gt $hi ] && b=$hi; [ $a -gt $hi ] && break; if [ -n "$dir" ]; then HRA=$PWD/$dir timeout 280 node z2.mjs $a $b > "$name.$i.txt" 2>&1 & else timeout 280 node z2.mjs $a $b > "$name.$i.txt" 2>&1 & fi; done; wait; node souhrn.mjs $name; grep -l "Error\|Exception" $name.*.txt | head -3

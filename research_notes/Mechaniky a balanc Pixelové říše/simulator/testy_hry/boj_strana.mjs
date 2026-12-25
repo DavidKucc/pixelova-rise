@@ -1,0 +1,8 @@
+// Tatáž bitva čtyřikrát: normálně, zrcadlově, s prohozenými hráči, obojí. Má dopadnout pokaždé stejně. node boj_strana.mjs od do
+import { load, print, seedRandom } from './env.mjs'; const [,, lo, hi] = process.argv; const H = await load(process.env.VER || '240'); const { gameState, G, g } = H; const out = [];
+const rnd = (s) => { let a = (s * 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+for (let s = +lo; s <= +hi; s++) { const r = rnd(s), n1 = 20 + Math.floor(r() * 180), n2 = Math.round(n1 * (0.8 + r() * 0.4)), ang = r() * 2 * Math.PI, d = 14 + r() * 26, cx = 120 + Math.floor(r() * 160), cy = 120 + Math.floor(r() * 160); const p = [Math.round(cx + Math.cos(ang) * d / 2), Math.round(cy + Math.sin(ang) * d / 2)], q = [Math.round(cx - Math.cos(ang) * d / 2), Math.round(cy - Math.sin(ang) * d / 2)]; const stands = r() < 0.4; const res = [];
+  for (const swap of [0, 1]) for (const mir of [0, 1, 2, 3]) { await H.start({ empty: true, seed: 5 }); G.terrain.fill(0); const m = ([x, y]) => [mir & 1 ? 399 - x : x, mir & 2 ? 399 - y : y]; const [px, py] = m(p), [qx, qy] = m(q); const ids = Object.keys(gameState.players); const a = H.army(ids[swap ? 1 : 0], px, py, n1, qx, qy), b = stands ? H.army(ids[swap ? 0 : 1], qx, qy, n2) : H.army(ids[swap ? 0 : 1], qx, qy, n2, px, py);
+    const t = H.run(150, () => (a.unitsLeft <= 0 || b.unitsLeft <= 0) ? false : undefined, 10); res.push([+Math.max(0, a.unitsLeft).toFixed(1), +Math.max(0, b.unitsLeft).toFixed(1), Math.round(t)]); }
+  out.push({ s, n1, n2, stands, res }); }
+print(JSON.stringify(out));

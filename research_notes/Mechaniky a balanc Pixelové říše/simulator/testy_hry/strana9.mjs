@@ -1,0 +1,7 @@
+// stejný pochod na protější místa: kde přesně se liší obarvená plocha? node strana9.mjs od do
+import { load, print } from './env.mjs'; const [,, lo, hi] = process.argv; const H = await load('240'); const { g, gameState, C, G } = H; const R = [];
+for (let s = +lo; s <= +hi; s++) for (const which of [0, 1]) { await H.start({ seed: s, players: { ai_1: { name: 'A' }, ai_2: { name: 'B' } } }); const P = ['ai_1', 'ai_2'].map(id => gameState.players[id]); const sites = [...gameState.structures.values()].filter(q => q.type.includes('crystal_site')); const up = sites.reduce((a, b) => (b.y < a.y ? b : a)), left = sites.reduce((a, b) => (b.x < a.x ? b : a)); const T = G.centreOf(which ? left : up);
+  const goals = [[T.x, T.y], [399 - T.x, 399 - T.y]]; const cnt = c => { let n = 0; for (let i = 0; i < 160000; i++) if (G.land[i] === c) n++; return n; }; const c0 = [1, 2].map(cnt); P.forEach((p, k) => { p.units = 43; p.gold = 0; g.launchExpedition(p.id, ...goals[k], 43); }); const at = []; for (const sec of [30, 30, 12, 60]) { H.run(sec, null, 10); at.push([1, 2].map(cnt).map((v, k) => v - c0[k])); }
+  // kde leží rozdíl: políčka A bez zrcadlového protějšku a naopak
+  let onlyA = 0, onlyB = 0; for (let i = 0; i < 160000; i++) { const m = 159999 - i; if (G.land[i] === 1 && G.land[m] !== 2) onlyA++; if (G.land[i] === 2 && G.land[m] !== 1) onlyB++; } R.push({ s, which, at, onlyA, onlyB }); }
+print(JSON.stringify(R));
