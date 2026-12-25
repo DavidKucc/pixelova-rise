@@ -1,19 +1,18 @@
-import { db } from './firebase-config.js?v=234';
+import { db } from './firebase-config.js?v=240';
 import { ref, set, push, onValue, onDisconnect, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
-import { initGame } from './modules/game.js?v=234';
-import { attachEventListeners } from './modules/input.js?v=234';
+import { initGame } from './modules/game.js?v=240';
+import { attachEventListeners } from './modules/input.js?v=240';
+import { announceStart, awaitStart } from './modules/multiplayer.js?v=240';
 
 window.attachEventListeners = attachEventListeners;
 
-import { gameState } from './modules/state.js?v=234';
+import { gameState } from './modules/state.js?v=240';
 
-export let playerFirebaseRef = null;
-
-function updatePlayerIdentity() {
-    // Již nenastavujeme 'human' / 'enemy'. 
-    // myPlayerId se určí podle unikátního Firebase klíče v joinFirebaseLobby, nebo 'local_player' v lokále.
-}
-export let playerIsReady = false;
+let playerFirebaseRef = null;   // můj zápis v lobby, jeho klíč je zároveň moje ID ve hře
+let playerIsReady = false;
+let startedToken = null;        // číslo hry, kterou jsem odstartoval já (pak jsem její hostitel)
+let lobbyPlayers = {};
+const lobbyListeners = [];      // odhlášení posluchačů, které lobby po startu hry nepotřebuje
 
 // Funkce pro detekci parametrů v URL při načtení
 // Spustit kontrolu URL při startu
@@ -23,9 +22,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // INTELIGENTNÍ RESTART (v176)
     // Pokud byl v minulé relaci (před F5) spuštěná hra, chceme zpět do menu a čisté URL.
     // Pokud ale přicházíme přes pozvánku a hra ještě neběžela, URL necháme na pokoji.
-    const wasPlaying = sessionStorage.getItem('pixel_game_active');
+    const lastGame = sessionStorage.getItem('pixel_game_active');
 
-    if (wasPlaying && window.location.search.includes('lobby=')) {
+    if (lastGame && lastGame === new URLSearchParams(window.location.search).get('lobby')) {
         console.log("[INIT] Detekován F5 během hry - vracím do hlavního menu.");
         const url = new URL(window.location);
         url.search = '';
@@ -78,15 +77,9 @@ window.showScreen = function (screenId) {
     }
 };
 
-// Pomocná proměnná pro zamezení duplicit v lobby
-let lobbyJoined = false;
-
 // Funkce pro připojení do Firebase databáze
 function joinFirebaseLobby(nickname) {
-    if (lobbyJoined) return;
-    lobbyJoined = true;
-    const params = new URLSearchParams(window.location.search);
-    const paramsReady = !!params.get('lobby');
+    if (playerFirebaseRef) return;
 
     if (!gameState.currentLobbyId) {
         // Pokud zakládáme novou hru, vygenerujeme ID
@@ -95,78 +88,53 @@ function joinFirebaseLobby(nickname) {
         const newUrl = window.location.origin + window.location.pathname + `?mode=online&lobby=${gameState.currentLobbyId}`;
         window.history.replaceState({ path: newUrl }, '', newUrl);
     }
-
-    const lobbyPlayersRef = ref(db, `lobbies/${gameState.currentLobbyId}/players`);
-
-    // v190: Synchronizace času s Firebase
-    const offsetRef = ref(db, ".info/serverTimeOffset");
-    onValue(offsetRef, (snap) => {
-        gameState.serverTimeOffset = snap.val() || 0;
-        console.log(`[SYNC] Server time offset: ${gameState.serverTimeOffset}ms`);
-    });
-
-    // Přidat sebe do seznamu
-    playerFirebaseRef = push(lobbyPlayersRef);
+    const lobby = `lobbies/${gameState.currentLobbyId}`;
 
     // Přiřadit si rovnou svůj vlastní klíč jako ID do hry
+    playerFirebaseRef = push(ref(db, `${lobby}/players`));
     gameState.myPlayerId = playerFirebaseRef.key;
     console.log(`[LOBBY] Moje unikátní ID hráče je: ${gameState.myPlayerId}`);
 
-    // JSME HOST?
-    // Pokud jsme ID lobby právě teď vygenerovali (viz řádek výše), jsme hostitel.
-    if (!paramsReady) {
-        gameState.isHost = true;
-        console.log("[LOBBY] Jsi hostitelem této bitvy.");
-    }
-
-    onValue(lobbyPlayersRef, (snapshot) => {
-        // Fallback: Pokud v lobby ještě nikdo není, jsme první = host
-        if (!snapshot.exists()) {
-            gameState.isHost = true;
-        }
-    }, { onlyOnce: true });
-
-    set(playerFirebaseRef, {
-        name: nickname,
-        ready: false,
-        lastSeen: Date.now()
+    // Zapsat se mezi hráče. v239: A znovu po každém výpadku spojení, protože při něm nás server smaže.
+    onValue(ref(db, '.info/connected'), (snapshot) => {
+        if (!snapshot.val() || !playerFirebaseRef || gameState.matchOver) return;
+        onDisconnect(playerFirebaseRef).remove();
+        set(playerFirebaseRef, { name: nickname, ready: playerIsReady, lastSeen: Date.now() })
+            .catch(error => showLobbyNotice(`Do lobby se nejde připojit: ${error.message}`));
     });
-
-    // Při odpojení (zavření okna) se automaticky smažeme
-    onDisconnect(playerFirebaseRef).remove();
 
     // Poslouchat změny v lobby a aktualizovat UI
-    onValue(lobbyPlayersRef, (snapshot) => {
-        const players = snapshot.val();
-        updateLobbyUI(players);
-    });
+    lobbyListeners.push(onValue(ref(db, `${lobby}/players`), (snapshot) => {
+        lobbyPlayers = snapshot.val() || {};
+        updateLobbyUI();
+    }));
 
     // POSLOUCHAT START HRY (od hostitele nebo synchronizovaně)
-    const gameStatusRef = ref(db, `lobbies/${gameState.currentLobbyId}/status`);
-    onValue(gameStatusRef, (snapshot) => {
+    lobbyListeners.push(onValue(ref(db, `${lobby}/status`), (snapshot) => {
         const val = snapshot.val();
+        const isRunning = typeof val === 'string' && val.startsWith('started_');
+        showLobbyNotice(isRunning ? 'V téhle bitvě se už hraje. Počkej, až skončí, nebo založ novou.' : 'Čekání na protihráče...');
 
         // Záchrana proti starým událostem Ghost-Lobby:
         // Hráč nesmí spustit hru, pokud sám ještě nepotvrdil Ready.
-        const isGhostSignal = (!playerIsReady && val !== 'waiting');
-
-        if (typeof val === 'string' && val.startsWith('started_')) {
-            const newToken = val.split('_')[1];
-
-            if (!isGhostSignal) {
-                gameState.sessionToken = newToken;
-                startGameLocally();
-            } else {
-                console.log("[LOBBY] Ignoruji starý spouštěcí signál (klient není Ready). Hráč čeká na ZELENÉ odstartování hostitelem...");
-            }
-        } else if (val === 'started') {
-            if (!isGhostSignal) {
-                gameState.sessionToken = 'legacy';
-                startGameLocally();
-            }
-        }
-    }); // Konec onValue
+        if (!isRunning || !playerIsReady) return;
+        gameState.sessionToken = val.split('_')[1];
+        gameState.isHost = gameState.sessionToken === startedToken;
+        startGameLocally();
+    }));
 } // Konec funkce joinFirebaseLobby
+
+function showLobbyNotice(text) {
+    document.getElementById('lobby-notice').textContent = text;
+}
+
+// v239: Kdo odejde z lobby do lokální hry, nesmí ho start bitvy přetáhnout zpátky
+function leaveLobby() {
+    lobbyListeners.splice(0).forEach(stop => stop());
+    if (playerFirebaseRef) remove(playerFirebaseRef);
+    playerFirebaseRef = null;
+    gameState.currentLobbyId = null;
+}
 
 // Tuto funkci volá hráč pro změnu stavu Ready
 window.toggleReady = function () {
@@ -177,40 +145,20 @@ window.toggleReady = function () {
     btn.classList.toggle('ready-active', playerIsReady);
 
     set(ref(db, `lobbies/${gameState.currentLobbyId}/players/${playerFirebaseRef.key}/ready`), playerIsReady);
-
-    // Fallback Join pro klienta vracejícího se do rozehrané mapy z Lobby
-    if (playerIsReady && !gameState.isHost) {
-        const gameStatusRef = ref(db, `lobbies/${gameState.currentLobbyId}/status`);
-        onValue(gameStatusRef, (snapshot) => {
-            const val = snapshot.val();
-            if (val && typeof val === 'string' && val.startsWith('started_')) {
-                gameState.sessionToken = val.split('_')[1];
-                console.log("[LOBBY] Klient se opožděně připojil do již bežící relace! Posílám do Hry...");
-                startGameLocally();
-            }
-        }, { onlyOnce: true });
-    }
 };
 
 // Tuto funkci volá hostitel kliknutím na "Start" v Lobby
 window.hostStartGame = function () {
     if (!gameState.currentLobbyId || !gameState.isHost) return;
 
-    // Kontrola zda jsou všichni ready (kromě možná hostitele, ten dává start)
-    const playersRef = ref(db, `lobbies/${gameState.currentLobbyId}/players`);
-    onValue(playersRef, (snapshot) => {
-        const players = snapshot.val();
-        const allReady = Object.values(players).every(p => p.ready);
-
-        if (allReady) {
-            const gameStatusRef = ref(db, `lobbies/${gameState.currentLobbyId}/status`);
-            const sessionToken = Date.now().toString();
-            // Updatujeme session token, to odpálí onValue všem hráčům
-            set(gameStatusRef, 'started_' + sessionToken);
-        } else {
-            alert('Všichni hráči musí být Ready před startem!');
-        }
-    }, { onlyOnce: true });
+    // Kontrola zda jsou všichni ready (i hostitel)
+    if (!Object.values(lobbyPlayers).every(p => p.ready)) {
+        alert('Všichni hráči musí být Ready před startem!');
+        return;
+    }
+    // Číslo hry odpálí onValue všem hráčům
+    startedToken = Date.now().toString();
+    set(ref(db, `lobbies/${gameState.currentLobbyId}/status`), 'started_' + startedToken);
 };
 
 async function startGameLocally() {
@@ -219,35 +167,18 @@ async function startGameLocally() {
     window.showScreen('loading-screen');
 
     // Místo prázdného booleanu potřebujeme seznam hráčů
-    let playersData = null;
+    let playersData = null, seed = null;
 
     if (gameState.currentLobbyId) {
-        // ONLINE HRA - Stáhneme si lidi z lobby
-        const playersRef = ref(db, `lobbies/${gameState.currentLobbyId}/players`);
-        await new Promise((resolve) => {
-            let unsub;
-            let isResolved = false;
-
-            unsub = onValue(playersRef, (snapshot) => {
-                if (isResolved) return;
-
-                if (!snapshot.exists() || !snapshot.val()) {
-                    console.log("[LOBBY] Čekám na Firebase sync hráčů (přišel prázdný v první milisekundě)...");
-                    return; // Ignorujeme nulák a čekáme dál!
-                }
-
-                playersData = snapshot.val();
-
-                // Ujištění, že naše ID je to absolutně nejnovější z Firebase Node
-                if (playerFirebaseRef && playerFirebaseRef.key) {
-                    gameState.myPlayerId = playerFirebaseRef.key;
-                }
-
-                isResolved = true;
-                if (unsub) unsub(); // Bezpečně odepíše posluchač
-                resolve();
-            });
-        });
+        // ONLINE HRA - Kdo hraje a na jaké mapě, určí hostitel (v239)
+        lobbyListeners.splice(0).forEach(stop => stop());
+        try {
+            ({ players: playersData, seed } = gameState.isHost ? await announceStart() : await awaitStart());
+        } catch (error) {
+            alert(error.message);
+            window.location.href = window.location.pathname; // do menu, bez odkazu na lobby
+            return;
+        }
     } else {
         // LOKÁLNÍ HRA - Vytvoříme si falešná data pouze se sebou
         const me = 'local_player';
@@ -262,53 +193,50 @@ async function startGameLocally() {
     }
 
     // Inicializace hry je nyní asynchronní
-    await initGame(gameState.isHost, gameState.myPlayerId, gameState.currentLobbyId, playersData);
+    await initGame(gameState.isHost, gameState.myPlayerId, gameState.currentLobbyId, playersData, seed);
 
     // Označíme, že hra aktivně běží (pro budoucí F5 restart)
-    sessionStorage.setItem('pixel_game_active', 'true');
+    sessionStorage.setItem('pixel_game_active', gameState.currentLobbyId || 'local');
 
     // Vynutit vykreslení ihned, co se ukáže panel
     if (gameState) gameState.needsRedraw = true;
 }
 
-function updateLobbyUI(players) {
+function updateLobbyUI() {
     const listEl = document.getElementById('lobby-players-list');
     listEl.innerHTML = '';
 
-    if (!players) return;
+    // Klíče jdou po sobě podle času připojení. v239: Hostitelem je nejstarší hráč v lobby, takže
+    // když zakladatel odejde, převezme to další a lobby nezůstane bez tlačítka Start.
+    const keys = Object.keys(lobbyPlayers).sort();
+    const allReady = keys.every(key => lobbyPlayers[key].ready);
+    gameState.isHost = keys[0] === playerFirebaseRef.key;
 
-    let allReady = true;
-    let playerCount = 0;
-
-    Object.keys(players).forEach(key => {
-        const p = players[key];
+    keys.forEach(key => {
+        const p = lobbyPlayers[key];
         const isMe = (key === playerFirebaseRef.key);
-        if (!p.ready) allReady = false;
-        playerCount++;
 
         const item = document.createElement('div');
         item.className = 'lobby-player-item' + (isMe ? ' current-player' : '');
         item.style.color = p.ready ? '#4caf50' : '#ff9800';
 
-        item.innerHTML = `
-            <span class="status-dot ${p.ready ? 'online' : 'away'}"></span> 
-            <span>${p.name} ${isMe ? ' (Ty)' : ''}</span>
-            <span style="font-size: 0.8em; margin-left: 10px;">${p.ready ? '[READY]' : '[ČEKÁ]'}</span>
-        `;
+        // Přezdívku píše cizí člověk, takže jen jako text, ne HTML
+        const dot = document.createElement('span'), name = document.createElement('span'), state = document.createElement('span');
+        dot.className = `status-dot ${p.ready ? 'online' : 'away'}`;
+        name.textContent = ` ${p.name} ${isMe ? ' (Ty)' : ''}`;
+        state.textContent = p.ready ? '[READY]' : '[ČEKÁ]';
+        state.style.cssText = 'font-size: 0.8em; margin-left: 10px;';
+        item.append(dot, name, state);
         listEl.appendChild(item);
     });
 
     // SPRÁVA TLAČÍTKA START
     const startBtn = document.getElementById('start-online-game-btn');
     if (startBtn) {
-        if (gameState.isHost) {
-            startBtn.style.display = 'block';
-            // Tlačítko start je aktivní jen když jsou všichni Ready (včetně hostitele) a jsou aspoň 2
-            startBtn.disabled = !allReady || playerCount < 2;
-            startBtn.style.opacity = startBtn.disabled ? '0.5' : '1';
-        } else {
-            startBtn.style.display = 'none';
-        }
+        startBtn.style.display = gameState.isHost ? 'block' : 'none';
+        // Tlačítko start je aktivní jen když jsou všichni Ready (včetně hostitele) a jsou aspoň 2
+        startBtn.disabled = !allReady || keys.length < 2;
+        startBtn.style.opacity = startBtn.disabled ? '0.5' : '1';
     }
 }
 
@@ -341,6 +269,7 @@ document.getElementById('start-game-btn').addEventListener('click', () => {
 // Volba Lokální hry
 document.getElementById('local-mode-btn').addEventListener('click', () => {
     document.getElementById('mode-selection').style.display = 'none';
+    leaveLobby(); // i ID z odkazu na bitvu, jinak by se spustila online hra
     startGameLocally();
 });
 
@@ -382,5 +311,3 @@ window.onerror = function (msg, url, line) {
     console.error(`ERROR v165: ${msg} at ${line}`);
     return false;
 };
-// --- SYNCHRONIZAČNÍ EXPORTY ---
-// V201: Nyní přesunuty a nativně volány v modules/multiplayer.js

@@ -350,6 +350,7 @@ input[type=range] {
     border-radius: 8px;
     margin-bottom: 20px;
     min-height: 100px;
+    flex-shrink: 0; /* v240: delší popis budovy se dřív nevešel */
     border: 1px solid var(--border-color);
 }
 
@@ -482,4 +483,145 @@ canvas {
     margin-bottom: 5px;
     width: 320px;
     justify-content: space-between;
+}
+
+/* --- ZÁPAS (v236) --- */
+#match-hud {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 430px;
+    padding: 8px 14px 10px;
+    background: rgba(20, 20, 20, 0.82);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    pointer-events: none;
+    /* Klikání a tažení prochází na mapu */
+}
+
+#match-clock {
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.match-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    white-space: nowrap;
+}
+
+.match-name {
+    width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: bold;
+}
+
+.match-bar {
+    position: relative;
+    flex-grow: 1;
+    height: 18px;
+    background: #333;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.match-bar-fill {
+    height: 100%;
+}
+
+.match-points {
+    position: absolute;
+    inset: 0;
+    text-align: center;
+    font-size: 0.8em;
+    line-height: 18px;
+    color: #fff;
+    text-shadow: 0 0 3px #000, 0 0 3px #000;
+}
+
+.match-extra {
+    min-width: 42px;
+    text-align: right;
+    font-size: 0.9em;
+}
+
+#match-result {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.6);
+}
+
+.match-result-box {
+    background: var(--panel-bg);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 30px 40px;
+    text-align: center;
+}
+
+#match-result-table {
+    margin: 20px auto;
+    border-collapse: collapse;
+}
+
+#match-result-table th,
+#match-result-table td {
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.match-result-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.match-result-buttons button {
+    padding: 12px 20px;
+    background: var(--accent-color);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.match-result-buttons button:hover {
+    background: var(--accent-hover);
+}
+
+/* Legenda krajiny v rohu mapy (v238) */
+#terrain-legend {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    padding: 6px 10px;
+    background: rgba(20, 20, 20, 0.75);
+    border-radius: 6px;
+    font-size: 0.75em;
+    line-height: 1.6;
+    color: #ccc;
+    text-align: left;
+    pointer-events: none;
+}
+
+#terrain-legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 6px;
+    border-radius: 2px;
+}
+
+#action-panel .panel-note {
+    margin-top: 5px;
+    font-size: 0.85em;
 }

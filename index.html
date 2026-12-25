@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pixelová Říše - Vylepšená Verze</title>
     <link rel="icon" href="data:;base64,iVBORw0KGgo=">
-    <link rel="stylesheet" href="style.css?v=234">
+    <link rel="stylesheet" href="style.css?v=240">
 </head>
 
 <body>
@@ -42,7 +42,7 @@
             <div class="waiting-animation">
                 <span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>
             </div>
-            <h3>Čekání na protihráče...</h3>
+            <h3 id="lobby-notice">Čekání na protihráče...</h3>
 
             <div id="lobby-controls" style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
                 <button id="ready-btn" class="menu-btn ready-btn" onclick="toggleReady()">Ready</button>
@@ -78,11 +78,14 @@
             <div class="stats-panel">
                 <h2>STAV ŘÍŠE</h2>
                 <div class="stat"><span>💰 Zlato:</span> <span id="gold-display" class="stat-value">0</span></div>
-                <div class="stat"><span>💎 Krystaly:</span> <span id="crystals-display" class="stat-value">0</span>
+                <div class="stat"><span>⛏️ Další důl:</span> <span id="mine-price-display" class="stat-value">100</span>
                 </div>
                 <div class="stat"><span>📈 Příjem/s:</span> <span id="income-display" class="stat-value">0</span>
                 </div>
                 <div class="stat"><span>⚔️ Jednotky:</span> <span id="units-display" class="stat-value">0</span>
+                </div>
+                <div class="stat" title="Kolik vojáků máš doma i na mapě a kolik jich uživí tvoje území. Nad tento počet stojí další voják 75 zlata místo 50.">
+                    <span>🌾 Všech vojáků:</span> <span id="supply-display" class="stat-value">0</span>
                 </div>
                 <div class="stat"><span>🛰️ Expedice:</span> <span id="expeditions-display" class="stat-value">0</span>
                 </div>
@@ -111,12 +114,36 @@
             <h1>Pixelová Říše</h1>
             <div id="game-viewport" tabindex="-1">
                 <canvas id="game-canvas"></canvas>
+                <!-- Body a čas zápasu (v236) -->
+                <div id="match-hud">
+                    <div id="match-clock"></div>
+                    <div id="match-players"></div>
+                </div>
+                <!-- Co dělá krajina (v238) -->
+                <div id="terrain-legend">
+                    <div><i style="background:#1b5e20"></i>Les: kdo v něm stojí, je schovaný a ztrácí o 40 % míň</div>
+                    <div><i style="background:#54707a"></i>Bažina: pomalá chůze a větší ztráty</div>
+                    <div><i style="background:#8a8178"></i>Hory: neprojdeš, hledej průsmyk</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VÝSLEDEK ZÁPASU (v236) -->
+    <div id="match-result" style="display:none;">
+        <div class="match-result-box">
+            <h1 id="match-result-title"></h1>
+            <p id="match-result-reason"></p>
+            <table id="match-result-table"></table>
+            <div class="match-result-buttons">
+                <button onclick="window.location.reload()">Nová hra</button>
+                <button onclick="document.getElementById('match-result').style.display='none'">Prohlédnout mapu</button>
             </div>
         </div>
     </div>
 
     <!-- Nyní importujeme main.js jako ES modul s natvrdo přebitým CACHE (v168) -->
-    <script type="module" src="js/main.js?v=234"></script>
+    <script type="module" src="js/main.js?v=240"></script>
 
 </body>
 

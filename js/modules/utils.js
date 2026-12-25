@@ -1,29 +1,15 @@
 // js/modules/utils.js
 // Pomocné, znovupoužitelné funkce, které nejsou přímo vázané na herní logiku.
-console.log('[DEBUG] utils.js loaded v=234');
+console.log('[DEBUG] utils.js loaded v=240');
 
-import * as C from './config.js?v=234';
-import { gameState } from './state.js?v=234';
-import * as G from './grid.js?v=234';
-
-// v201: Přesunuto z game.js pro centrální použití včetně multiplayer.js
-export function getServerTime() {
-    return Date.now() + (gameState.serverTimeOffset || 0);
-}
-
-// Skutečná pozice expedice na mapě (střed armády)
-export function getExpPos(exp) {
-    if (exp.x !== undefined) return { x: exp.x, y: exp.y };
-    return {
-        x: exp.startX + (exp.targetX - exp.startX) * (exp.progress || 0),
-        y: exp.startY + (exp.targetY - exp.startY) * (exp.progress || 0)
-    };
-}
+import * as C from './config.js?v=240';
+import { gameState } from './state.js?v=240';
+import * as G from './grid.js?v=240';
 
 export function isAreaClear(x, y, w, h) {
     for (let i = y; i < y + h; i++) {
         for (let j = x; j < x + w; j++) {
-            if (!G.inBounds(j, i) || G.structAt[i * G.N + j] >= 0) {
+            if (!G.inBounds(j, i) || G.solid[i * G.N + j]) {
                 return false;
             }
         }
@@ -32,7 +18,8 @@ export function isAreaClear(x, y, w, h) {
 }
 
 export function createStructure(type, x, y, w, h, data, ownerId, externalId = null) {
-    const id = externalId !== null ? externalId : `struct_${Date.now()}_${Math.random().toString(36).substring(2, 8)}_${gameState.structures.size}`;
+    // v238: Označení podle místa na mapě, takže ze stejné mapy vyjde každému stejné
+    const id = externalId !== null ? externalId : `s${x}-${y}`;
     const newStructure = { id, type, x, y, w, h, data, ownerId: ownerId, upkeep: data.upkeep || null };
 
     if (type.includes('base') || type.includes('village')) {
@@ -56,6 +43,7 @@ export function createStructure(type, x, y, w, h, data, ownerId, externalId = nu
             // Toto je klíčové: každá buňka, kterou struktura zabírá,
             // musí dostat handle této struktury.
             G.structAt[idx] = handle;
+            G.solid[idx] = 1;
 
             // Pokud je struktura vytvářena s vlastníkem (např. startovní základna),
             // rovnou mu přiřadíme i buňky pod ní.
@@ -67,20 +55,6 @@ export function createStructure(type, x, y, w, h, data, ownerId, externalId = nu
         }
     }
     gameState.needsRedraw = true;
-}
-
-export function placeRandomStructure(type, size, data) {
-    let placed = false;
-    let attempts = 0;
-    while (!placed && attempts < 500) {
-        const x = Math.floor(Math.random() * (C.GRID_SIZE - size));
-        const y = Math.floor(Math.random() * (C.GRID_SIZE - size));
-        if (isAreaClear(x, y, size, size)) {
-            createStructure(type, x, y, size, size, data, null);
-            placed = true;
-        }
-        attempts++;
-    }
 }
 
 // Pracovní paměť hledání cesty (bez alokací pro každého dělníka)
@@ -118,6 +92,7 @@ export function findPath(sx, sy, tx, ty, playerId) {
             const nIdx = ny * N + nx;
             if (pathStamp[nIdx] === pathStampValue) continue;
             if (nIdx !== startIdx && !(G.visible[nIdx] & bit)) continue;
+            if (G.terrain[nIdx] === G.TERRAIN_ROCK) continue;
             pathStamp[nIdx] = pathStampValue;
             pathDist[nIdx] = pathDist[idx] + 1;
             pathQueue[tail++] = nIdx;
@@ -144,16 +119,4 @@ export function findPath(sx, sy, tx, ty, playerId) {
         path.push({ x, y });
     }
     return path;
-}
-
-// v234: Stavět jde v okolí vlastních budov, na odkrytém a volném místě
-export function canBuildAt(playerId, x, y, size = 1) {
-    if (!isAreaClear(x, y, size, size) || !G.isVisible(x, y, playerId)) return false;
-    for (const s of gameState.structures.values()) {
-        if (s.ownerId !== playerId) continue;
-        const dx = Math.max(s.x - x, 0, x - (s.x + s.w - 1));
-        const dy = Math.max(s.y - y, 0, y - (s.y + s.h - 1));
-        if (Math.hypot(dx, dy) <= C.BUILD_RADIUS) return true;
-    }
-    return false;
 }

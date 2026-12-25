@@ -1,6 +1,6 @@
 // js/modules/logger.js
 // Rozšířený logovací systém pro lepší debugging.
-console.log('[DEBUG] logger.js loaded v=234');
+console.log('[DEBUG] logger.js loaded v=240');
 
 const LOG_PREFIX = '[GAME]';
 

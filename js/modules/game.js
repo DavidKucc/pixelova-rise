@@ -1,25 +1,23 @@
-console.log('[DEBUG] game.js loaded v=234');
+console.log('[DEBUG] game.js loaded v=240');
 
-import { db } from '../firebase-config.js?v=234';
-import { ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
-import * as C from './config.js?v=234';
-import { gameState, viewportState } from './state.js?v=234';
-import { ui, updateUI, updateExpeditionsPanel, updateActionPanel, logMessage, createContextMenu, removeContextMenu } from './ui.js?v=234';
-import { getServerTime, getExpPos, createStructure, placeRandomStructure, findPath, canBuildAt } from './utils.js?v=234';
-import { drawBoard, initRendererCache, rebuildArmyTexture } from './renderer.js?v=234';
-import * as G from './grid.js?v=234';
-import { stepArmies, resetArmies, armyRadius } from './armies.js?v=234';
-import { runAIDecision } from './ai.js?v=234';
-import { Logger } from './logger.js?v=234';
+import * as C from './config.js?v=240';
+import { gameState, viewportState } from './state.js?v=240';
+import { updateUI, updateExpeditionsPanel, updateActionPanel, logMessage, createContextMenu, removeContextMenu } from './ui.js?v=240';
+import { createStructure, findPath } from './utils.js?v=240';
+import { drawBoard, initRendererCache, rebuildArmyTexture } from './renderer.js?v=240';
+import * as G from './grid.js?v=240';
+import { stepArmies, resetArmies, armyRadius, moveArmyTo, allArmies, isArmyNear } from './armies.js?v=240';
+import { generateMatchWorld } from './world.js?v=240';
+import { startTerritory, updateTerritory } from './territory.js?v=240';
+import { startMatch, updateMatch, structurePrice, findBase } from './match.js?v=240';
+import { nextWaypoint, routeLeft, nearestStandable, swampSpeed, isRockBetween } from './paths.js?v=240';
+import { runAIDecision } from './ai.js?v=240';
+import { resolveFrontCombat, forestCover } from './combat.js?v=240';
+import { guardsOf, removeFallenGuards } from './guards.js?v=240';
+import { recruitCost, affordableRecruits, armySize, supplyLimit } from './supply.js?v=240';
+import { startNetwork, isClient, isWaitingForPlayers, askHost, followHost, publish, tell } from './multiplayer.js?v=240';
 
-// --- MULTIPLAYER (V201 ODDELENO) ---
-import { setupMultiplayerSync, syncExpeditionToFirebase, removeExpeditionFromFirebase, syncActionToFirebase } from './multiplayer.js?v=234';
-import { resolveFrontCombat } from './combat.js?v=234';
-
-// v190: Pomocná funkce pro získání synchronizovaného času
-
-
-export async function initGame(hostStatus = false, playerId = 'local_player', lobbyId = null, playersData = null) {
+export async function initGame(hostStatus = false, playerId = 'local_player', lobbyId = null, playersData = null, seed = null) {
     gameState.isHost = hostStatus;
     gameState.myPlayerId = playerId;
     gameState.currentLobbyId = lobbyId;
@@ -36,23 +34,22 @@ export async function initGame(hostStatus = false, playerId = 'local_player', lo
         gameState.logicIntervals.forEach(clearInterval);
     }
 
-    // Vy�i�t�n� logu p�es UI modul
+    // Vyčištění logu přes UI modul
     const logEl = document.getElementById('log-container');
     if (logEl) logEl.innerHTML = '';
 
     removeContextMenu();
 
-    // INICIALIZACE HR��� Z LOBBY DATA (ROZD�V�N� KARET)
+    // INICIALIZACE HRÁČŮ Z LOBBY DATA (ROZDÁVÁNÍ KARET)
     gameState.players = {};
 
     if (playersData) {
-        // Se�adit hr��e konzistentn� (nap��klad abecedn� podle kl��e = po�ad� p�ipojen� do Firebase)
+        // Seřadit hráče konzistentně (abecedně podle klíče = pořadí připojení do Firebase)
         // v233: AI hráči až za lidmi, aby člověk v lokální hře dostal první roh a první barvu
         const isAiId = (id) => id.startsWith('ai_');
         const playerIds = Object.keys(playersData).sort((a, b) => (isAiId(a) - isAiId(b)) || (a < b ? -1 : (a > b ? 1 : 0)));
 
         playerIds.forEach((id, index) => {
-            if (index >= C.MAX_PLAYERS) return; // Z�chrana proti p�epln�n� mapy
             if (index >= C.MAX_PLAYERS) return; // Záchrana proti přeplnění mapy
 
             const colorCard = C.PLAYER_COLORS[index];
@@ -71,7 +68,6 @@ export async function initGame(hostStatus = false, playerId = 'local_player', lo
                 gold: C.INITIAL_GOLD,
                 units: C.INITIAL_UNITS,
                 income: C.BASE_INCOME,
-                crystals: C.INITIAL_CRYSTALS,
                 activeExpeditions: [],
                 expeditionCounter: 0,
                 fractionalUnits: 0,
@@ -87,106 +83,19 @@ export async function initGame(hostStatus = false, playerId = 'local_player', lo
     gameState.selectedStructureId = null;
     gameState.selectedExpeditionIds = [];
     gameState.selectionBox = { startX: 0, startY: 0, endX: 0, endY: 0, active: false };
+    gameState.matchTime = 0;
+    gameState.matchOver = null;
     gameState.activeExpeditions = [];
     gameState.expeditionCounter = 0;
     gameState.fractionalUnits = 0;
 
-    // Vracíme Promise, která se vyřeší, až se dokončí finishInit
-    return new Promise((resolve, reject) => {
-        // Vytvoření herního pole - SYNCHRONIZOVANÉ
-        if (gameState.currentLobbyId) {
-            syncWorldGeneration(resolve).catch(reject);
-        } else {
-            generateLocalWorld(resolve);
-        }
-    });
-}
-
-function generateTerrain() {
-    for (let i = 0; i < G.N * G.N; i++) {
-        if (Math.random() < C.TERRAIN_DENSITY) {
-            G.terrain[i] = Math.random() < 0.6 ? G.TERRAIN_FOREST : G.TERRAIN_ROAD;
-        }
-    }
-}
-
-function generateLocalWorld(resolve) {
-    generateTerrain();
+    // v238: Celý svět vznikne z jednoho čísla. V síti ho určí hostitel, takže mají všichni stejnou mapu.
+    gameState.worldSeed = seed ?? Math.floor(Math.random() * 4294967296);
+    armyCounter = 0;
     generateStructures();
-    finishInit(resolve);
-}
 
-async function syncWorldGeneration(resolve) {
-    const worldRef = ref(db, `lobbies/${gameState.currentLobbyId}/world`);
-
-    if (gameState.isHost) {
-        console.log("[WORLD] Hostitel generuje svět...");
-        generateTerrain();
-        // String pro bezpečný přenos: '0' = nic, '1' = les, '2' = cesta (stejný formát jako dřív)
-        const terrainString = Array.from(G.terrain, G.terrainToChar).join('');
-
-        // VYGENEROVAT BUDOVY PRED ODESLANIM NA FIREBASE
-        generateStructures();
-
-        // Uložit do Firebase přes bezpečný JSON string
-        console.log("[WORLD] Nahrávám data světa a budov na server (bezpečné stringifikace)...");
-        const structureArray = Array.from(gameState.structures.values());
-
-        await set(worldRef, {
-            terrainStr: terrainString,
-            structuresJSON: JSON.stringify(structureArray),
-            seed: Math.random(),
-            sessionToken: gameState.sessionToken || 'legacy'
-        });
-        console.log("[WORLD] Data světa nahrána.");
-        finishInit(resolve);
-    } else {
-        console.log(`[WORLD] Klient (${gameState.myPlayerId}) čeká na data světa pro session ${gameState.sessionToken}...`);
-
-        let unsubWORLD;
-        let isResolvedWORLD = false;
-
-        unsubWORLD = onValue(worldRef, (snapshot) => {
-            if (isResolvedWORLD) return;
-
-            const data = snapshot.val();
-            if (snapshot.exists() && data && data.terrainStr && data.structuresJSON) {
-                // Skutečně checkneme token, abychom nenatáhli starou mapu z minulé relace!
-                if (data.sessionToken === gameState.sessionToken || gameState.sessionToken === 'legacy') {
-                    console.log("[WORLD] Aktuální Data světa dorazila! (v170)");
-                    const tStr = data.terrainStr;
-                    const remoteStructures = JSON.parse(data.structuresJSON);
-
-                    // 1. Rekonstrukce terénu
-                    for (let i = 0; i < G.N * G.N; i++) {
-                        G.terrain[i] = G.charToTerrain(tStr[i]);
-                    }
-
-                    // 2. Rekonstrukce budov
-                    gameState.structures.clear();
-                    console.log(`[DEBUG] syncWorldGeneration: Rekonstruuji ${remoteStructures.length} budov ze serveru.`);
-
-                    remoteStructures.forEach((s, idx) => {
-                        // Musíme použít typ bez "owned_", protože createStructure si ho tam přidá, pokud má ownerId
-                        const cleanType = s.type.replace('owned_', '').replace('visible_', '').replace('hidden_', '');
-                        createStructure(cleanType, s.x, s.y, s.w, s.h, s.data, s.ownerId, s.id);
-
-                        if (s.type.includes('base')) {
-                            const isMine = (s.ownerId === gameState.myPlayerId);
-                            console.log(`[DEBUG]   [${idx}] Budova type=${s.type}, owner=${s.ownerId}, IS_MINE=${isMine}, pos=[${s.x},${s.y}]`);
-                        }
-                    });
-
-                    isResolvedWORLD = true;
-                    if (unsubWORLD) unsubWORLD();
-
-                    finishInit(resolve); // Svět a budovy už máme stažené z Firebase, spouštíme klienta!
-                } else {
-                    console.log("[WORLD] Ignoruji starý svět z minulé session...");
-                }
-            }
-        });
-    }
+    // Vracíme Promise, která se vyřeší, až se dokončí finishInit
+    return new Promise(finishInit);
 }
 
 function generateStructures() {
@@ -205,37 +114,19 @@ function generateStructures() {
         }
     });
 
-    // Náhodné struktury
-    for (let i = 0; i < C.NUM_STRUCTURES; i++) {
-        const rand = Math.random();
-        if (rand < 0.35) placeRandomStructure('mine', 2, { name: 'Důl', income: 5, cost: 100 });
-        else if (rand < 0.70) placeRandomStructure('village', 3, { name: 'Vesnice', unit_bonus: 7, cost: 75 });
-        else if (rand < 0.85) placeRandomStructure('crystal_mine', 2, { name: 'Krystalový důl', income: 1, cost: 300 });
-        else if (rand < 0.95) placeRandomStructure('ancient_library', 4, { name: 'Prastará knihovna', reveal_radius: 15, cost: 250 });
-        else placeRandomStructure('trading_post', 3, { name: 'Tržiště', cost: 150 });
-    }
+    // v236: Souměrná mapa se vzácnými doly a krystalovými místy, od v238 i s horami, lesy a bažinami
+    generateMatchWorld(Object.keys(gameState.players).length, gameState.worldSeed);
 }
 
 function finishInit(resolveCallback) {
-    // MULTIPLAYER SYNC: Připojit se k odběru cizích expedic
-    if (gameState.currentLobbyId) {
-        setupMultiplayerSync();
-    }
-
     // ÚVODNÍ ODHALENÍ MAPY (aby nebyla černá obrazovka!)
     // Objevíme mapy všech aktivních hráčů okolo jejich základen, ale jen do jejich pohledu
     Object.values(gameState.players).forEach((p) => {
-        const basePos = C.BASE_POSITIONS[p.index];
-        if (basePos) {
-            revealMapAround(basePos.x, basePos.y, 25, p.id); // v185: Zvýšen radius odhalení na 25
-        }
+        const base = findBase(p.id);
+        if (!base) return;
+        const { x, y } = G.centreOf(base); // v240: od středu, ne od rohu, jinak vidí každý jinam
+        revealMapAround(x, y, 25, p.id); // v185: Zvýšen radius odhalení na 25
     });
-
-    // POJISTKA v185: Explicitní odhalení pro MĚ (lokálního hráče) znovu, pro jistotu 
-    const myPos = C.BASE_POSITIONS[gameState.players[gameState.myPlayerId]?.index || 0];
-    if (myPos) {
-        revealMapAround(myPos.x, myPos.y, 25, gameState.myPlayerId);
-    }
 
     // Viewport: Zacílit kameru hráče na JEHO základnu
     viewportState.scale = 0.5;
@@ -246,10 +137,7 @@ function finishInit(resolveCallback) {
 
     // attachEventListeners(initGame); // VOLÁ MAIN.JS kvuli závislostem
 
-    // Smyčky
     gameState.logicIntervals = [];
-    gameState.logicIntervals.push(setInterval(gameTick, 1000));
-    gameState.logicIntervals.push(setInterval(aiDecisionLoop, 3000));
 
     // POJISTKA UI
     gameState.logicIntervals.push(setInterval(updateUI, 500));
@@ -259,20 +147,25 @@ function finishInit(resolveCallback) {
         recalculatePlayerIncome(pId);
     });
 
+    startTerritory();
+    startMatch();
+
     updateUI();
     updateExpeditionsPanel();
-    logMessage(`Vítej v Pixelové říši! Verze 234 aktivní. Hraješ jako ${gameState.players[gameState.myPlayerId]?.name || gameState.myPlayerId}.`, 'win');
+    logMessage(`Vyhraje ten, kdo první nasbírá ${C.MATCH_POINTS_TO_WIN} bodů z krystalových míst 💎, nebo dobude soupeřovu základnu. Vojáci doma ji brání.`, 'win');
+    logMessage(`Vítej v Pixelové říši! Verze 240 aktivní. Hraješ jako ${gameState.players[gameState.myPlayerId]?.name || gameState.myPlayerId}.`, 'win');
 
     gameState.needsRedraw = true;
     initRendererCache(); // V218 Offscreen Canvas Vygenerování mapy
     lastPhysicsTime = performance.now();
+    startNetwork();
     requestAnimationFrame(physicsLoop);
 
     // NYNÍ JE HRA KOMPLETNĚ PŘIPRAVENÁ A MŮŽEME ODKRÝT UI
     window.showScreen('game-ui');
 
     // Zapojení vstupních listenerů (mouse/keyboard events)
-    import('../main.js?v=234').then(m => {
+    import('../main.js?v=240').then(m => {
         if (window.attachEventListeners) window.attachEventListeners(); // v main.js attach fn wrapper
     });
 
@@ -307,54 +200,134 @@ export function recalculatePlayerIncome(playerId) {
 }
 
 // --- HERNÍ SMYČKY ---
+const AI_INTERVAL = 3; // jak často AI rozhoduje (v sekundách)
+const AI_FILLER_INTERVAL = 24; // v online hře tří hráčů má počítač čtvrtý roh jen držet, ne vyhrávat (v240)
 let lastPhysicsTime = performance.now();
-
-let armySimAccumulator = 0;
+let armySimAccumulator = 0, secondTimer = 0, aiTimer = 0;
 
 // v233: Jedna smyčka na snímek: pohyb -> (10x za sekundu) obsazení buněk a boj -> kreslení.
 export function physicsLoop(timestamp) {
-    // Ochrana proti obřím skokům při návratu z neaktivního tabu
-    const dt = Math.min(0.25, Math.max(0, (timestamp - lastPhysicsTime) / 1000));
-    lastPhysicsTime = timestamp;
-
-    const movedAny = moveExpeditions(dt);
-
-    armySimAccumulator += dt;
-    const simStep = 1 / C.ARMY_SIM_RATE;
-    if (armySimAccumulator >= simStep) {
-        // Při propadu FPS se kroky nedohání, jen se boji započítá skutečně uběhlý čas
-        simulateArmies(armySimAccumulator);
-        armySimAccumulator = 0;
-    }
-
-    // --- AKTUALIZACE DĚLNÍKŮ (v175) ---
-    updateWorkers(dt);
-
-    if (movedAny || gameState.workers.length > 0) gameState.needsRedraw = true;
-
+    advanceGame(timestamp);
     if (gameState.needsRedraw) {
         drawBoard();
         gameState.needsRedraw = false;
     }
-
     requestAnimationFrame(physicsLoop);
 }
 
-// v233: Do herního logu jen zprávy o mně, AI soupeř by ho jinak zahltil
-function logFor(playerId, message, type = 'info') {
-    if (playerId === gameState.myPlayerId) logMessage(message, type);
+// v239: Krok hry bez kreslení. Podle herního času jede i příjem a rozhodování AI, takže hostitel
+// síťové hry může mít kartu schovanou: místo kreslení tenhle krok volá časovač z multiplayer.js.
+export function advanceGame(now) {
+    // Ochrana proti obřím skokům při návratu z neaktivního tabu
+    const dt = Math.min(0.25, Math.max(0, (now - lastPhysicsTime) / 1000));
+    lastPhysicsTime = now;
+
+    // v236: Po konci zápasu svět stojí, mapu si jde jen prohlížet
+    if (gameState.matchOver) return;
+
+    if (!isWaitingForPlayers()) {
+        const movedAny = isClient() ? followHost(dt) : moveExpeditions(dt);
+
+        armySimAccumulator += dt;
+        if (armySimAccumulator >= 1 / C.ARMY_SIM_RATE) {
+            // Při propadu FPS se kroky nedohání, jen se boji započítá skutečně uběhlý čas
+            simulateArmies(armySimAccumulator);
+            armySimAccumulator = 0;
+        }
+
+        // --- AKTUALIZACE DĚLNÍKŮ (v175) ---
+        updateWorkers(dt);
+
+        if (movedAny || gameState.workers.length > 0) gameState.needsRedraw = true;
+
+        secondTimer += dt;
+        if (secondTimer >= 1) {
+            secondTimer -= 1;
+            gameTick();
+        }
+        aiTimer += dt;
+        const interval = gameState.currentLobbyId ? AI_FILLER_INTERVAL : AI_INTERVAL;
+        if (aiTimer >= interval) {
+            aiTimer -= interval;
+            if (!isClient()) decideForAI();
+        }
+    }
+    publish(dt);
 }
 
-// Hráči, jejichž svět vyhodnocuje tento klient: já a AI (pokud jsem hostitel)
-function isSimulatedHere(playerId) {
-    return playerId === gameState.myPlayerId || (playerId.startsWith('ai_') && gameState.isHost);
+/** Odkryje mlhu podél úseku, který armáda ušla. Jen při přechodu na další buňku, ne každý snímek. */
+export function revealAlong(playerId, fromX, fromY, toX, toY, units) {
+    if (G.cellOf(toX) === G.cellOf(fromX) && G.cellOf(toY) === G.cellOf(fromY)) return;
+    const radius = Math.max(5, 2 + Math.floor(Math.sqrt(units) / 2));
+    const steps = Math.max(1, Math.ceil(Math.hypot(toX - fromX, toY - fromY)));
+    for (let s = 1; s <= steps; s++) {
+        revealMapAround(G.cellOf(fromX + (toX - fromX) * (s / steps)), G.cellOf(fromY + (toY - fromY) * (s / steps)), radius, playerId);
+    }
+}
+
+/** V cíli armáda odkryje o něco víc než cestou. */
+export function revealArrival(playerId, exp) {
+    revealMapAround(exp.targetX, exp.targetY, Math.max(7, 4 + Math.floor(Math.sqrt(exp.unitsLeft) / 2)), playerId);
+}
+
+// Posune armádu o krok k bodu: o nepřítele se opře a podél překážek klouže
+function walkTowards(exp, x, y, step) {
+    const toX = x - exp.x, toY = y - exp.y;
+    const remaining = Math.hypot(toX, toY);
+    if (remaining === 0) return;
+    let vx = toX / remaining, vy = toY / remaining;
+    // Opřená o nepřítele: čím delší fronta, tím víc armáda brzdí, až zůstane stát.
+    // Než se zastaví, tlačí se střed dál a blob se o nepřítele rozlije do šířky.
+    // Malý oddíl velkou armádu nezastaví - ta ho obteče a obklíčí.
+    const towardsEnemy = exp.contactN > 0 ? vx * exp.contactNX + vy * exp.contactNY : 0;
+    if (exp.contactN > 0 && towardsEnemy < 0.5) {
+        // v237: Kdo se z boje odpoutává (i stranou), jde pomaleji. Útěk ani úhyb
+        // z kleští pak nejsou zadarmo.
+        vx *= C.DISENGAGE_SPEED;
+        vy *= C.DISENGAGE_SPEED;
+    }
+    if (towardsEnemy > 0) {
+        // Zaokrouhlení dolů: i oddíl o jedné dvou buňkách se zastaví o první dotykovou hranu
+        const fullFront = Math.max(1, Math.floor(C.ARMY_FRONT_FULL * 2 * armyRadius(exp)));
+        const free = Math.max(0, 1 - exp.contactN / fullFront);
+        vx *= free;
+        vy *= free;
+    }
+    // v235: Střed nesmí do cizí armády ani na druhou stranu zdi, místo toho klouže podél nich
+    const nextX = exp.x + vx * step, nextY = exp.y + vy * step;
+    if (!moveArmyTo(exp, nextX, nextY) && !moveArmyTo(exp, nextX, exp.y)) {
+        moveArmyTo(exp, exp.x, nextY);
+    }
+}
+
+/**
+ * Políčko nepřítele, do kterého se pustí armáda, co už je na místě a nedrží pozici, nebo null (v240).
+ * Dvě armády na opačných stranách jedné budovy by jinak stály vedle sebe a boj by nikdy neskončil.
+ * Měří se od cíle armády, takže se nenechá odlákat dál. Strážci ji zajímají, jen když jde přímo na ně.
+ */
+export function foeNextTo(exp) {
+    const { targetX, targetY } = exp, reach = armyRadius(exp) + C.ARMY_ENGAGE_RANGE;
+    let foe = null, closest = reach * reach;
+    for (const other of allArmies()) {
+        if (!other || other.ownerId === exp.ownerId || !other.cells) continue;
+        if (Math.hypot(other.x - targetX, other.y - targetY) > reach + 2 * armyRadius(other) + C.ARMY_OBSTACLE_DEPTH) continue;
+        if (other.post !== undefined && !isWithin(gameState.structures.get(other.post), targetX, targetY, 3)) continue;
+        for (const idx of other.cells) {
+            const x = idx % G.N, y = (idx / G.N) | 0;
+            const dist = (x - targetX) * (x - targetX) + (y - targetY) * (y - targetY);
+            if (dist < closest) { closest = dist; foe = { x, y }; }
+        }
+    }
+    return foe && !isRockBetween(targetX, targetY, foe.x, foe.y) ? foe : null;
+}
+
+// Leží bod v budově nebo nejvýš o margin políček vedle?
+function isWithin(struct, x, y, margin) {
+    return x >= struct.x - margin && x < struct.x + struct.w + margin && y >= struct.y - margin && y < struct.y + struct.h + margin;
 }
 
 function moveExpeditions(dt) {
     let movedAny = false;
-    // V síťové hře zatím pozici diktuje čas (startTime + duration), takže armádu nejde zastavit.
-    // Obsazení buněk i tak zabrání vnoření; zastavování o nepřítele je zatím jen v lokální hře.
-    const timeDriven = !!gameState.currentLobbyId;
 
     for (const playerId in gameState.players) {
         const player = gameState.players[playerId];
@@ -362,79 +335,71 @@ function moveExpeditions(dt) {
 
         for (let i = player.activeExpeditions.length - 1; i >= 0; i--) {
             const exp = player.activeExpeditions[i];
-            if (exp.x === undefined) {
-                const pos = getExpPos(exp);
-                exp.x = pos.x;
-                exp.y = pos.y;
-            }
-
-            if (exp.isHolding || exp.arrived) continue;
+            if (exp.isHolding) continue;
 
             const prevX = exp.x, prevY = exp.y;
+            // Bažina zdržuje podle toho, jaká část armády v ní je, a velkou armádu víc
+            const step = C.EXPEDITION_SPEED * (1 - (exp.inSwamp || 0) * (1 - swampSpeed(exp.unitsLeft))) * dt;
 
-            if (timeDriven && exp.startTime && exp.duration) {
-                // v181: ABSOLUTNÍ SYNCHRONIZACE POHYBU (startTime + duration)
-                const elapsed = getServerTime() - (exp.startTime || 0);
-                exp.progress = Math.max(0, Math.min(1, elapsed / exp.duration));
-                exp.x = exp.startX + (exp.targetX - exp.startX) * exp.progress;
-                exp.y = exp.startY + (exp.targetY - exp.startY) * exp.progress;
-            } else {
-                const toX = exp.targetX - exp.x, toY = exp.targetY - exp.y;
-                const remaining = Math.hypot(toX, toY);
-                const step = C.EXPEDITION_SPEED * dt;
-
-                if (remaining <= step) {
-                    exp.x = exp.targetX;
-                    exp.y = exp.targetY;
-                    exp.progress = 1;
-                } else {
-                    let vx = toX / remaining, vy = toY / remaining;
-                    // Opřená o nepřítele: čím delší fronta, tím víc armáda brzdí, až zůstane stát.
-                    // Než se zastaví, tlačí se střed dál a blob se o nepřítele rozlije do šířky.
-                    // Pohyb od nepřítele (ústup) ani podél fronty se nebrzdí. Malý oddíl velkou armádu
-                    // nezastaví - ta ho obteče a obklíčí.
-                    if (exp.contactN > 0 && vx * exp.contactNX + vy * exp.contactNY > 0) {
-                        // Zaokrouhlení dolů: i oddíl o jedné dvou buňkách se zastaví o první dotykovou hranu
-                        const fullFront = Math.max(1, Math.floor(C.ARMY_FRONT_FULL * 2 * armyRadius(exp)));
-                        const free = Math.max(0, 1 - exp.contactN / fullFront);
-                        vx *= free;
-                        vy *= free;
-                    }
-                    exp.x += vx * step;
-                    exp.y += vy * step;
-
-                    const total = Math.hypot(exp.targetX - exp.startX, exp.targetY - exp.startY) || 1;
-                    exp.progress = Math.max(0, Math.min(0.999, 1 - Math.hypot(exp.targetX - exp.x, exp.targetY - exp.y) / total));
+            if (exp.arrived || exp.besieging) {
+                const foe = forestCover(exp) > 0.5 ? null : foeNextTo(exp); // z lesa se nevybíhá, přišlo by se o krytí
+                if (foe) walkTowards(exp, foe.x, foe.y, step);
+                else if (exp.arrived && Math.hypot(exp.targetX - exp.x, exp.targetY - exp.y) > step) walkTowards(exp, exp.targetX, exp.targetY, step);
+                if (exp.x !== prevX || exp.y !== prevY) {
+                    movedAny = true;
+                    exp.standing = 0;
+                    revealAlong(playerId, prevX, prevY, exp.x, exp.y, exp.unitsLeft);
                 }
+                if (exp.arrived || foe) continue;
+            }
+
+            // v238: Jde se po bodech cesty kolem hor, poslední z nich je cíl
+            const goal = nextWaypoint(exp);
+            const isLastLeg = exp.route.points.length === 1;
+            const remaining = Math.hypot(goal.x - exp.x, goal.y - exp.y);
+
+            if (isLastLeg && remaining <= step && moveArmyTo(exp, exp.targetX, exp.targetY)) {
+                exp.progress = 1;
+            } else if (remaining > 0) {
+                walkTowards(exp, goal.x, goal.y, step);
+
+                // Stojí u překážky a nikdo na ni neútočí: dál to nejde, ať to hráč (i AI) ví
+                const isStuck = exp.contactN === 0 && Math.hypot(exp.x - prevX, exp.y - prevY) < step * 0.1;
+                exp.blockedFor = isStuck ? (exp.blockedFor || 0) + dt : 0;
+                if (!isStuck) exp.replanned = false;
+                else if (exp.blockedFor > 1 && !exp.replanned) {
+                    // Něco ji odtlačilo z cesty: jednou zkusí najít novou z místa, kde je
+                    exp.replanned = true;
+                    exp.route = null;
+                }
+                if (exp.blockedFor >= C.ARMY_BLOCKED_AFTER) {
+                    exp.blockedFor = 0;
+                    exp.isHolding = true;
+                    exp.blocked = true;
+                    tell(playerId, `Expedice #${exp.id} nemůže dál, v cestě je překážka.`, 'warn');
+                }
+
+                if (exp.route) exp.progress = Math.max(0, Math.min(0.999, 1 - routeLeft(exp) / (exp.route.length || 1)));
             }
 
             if (exp.x !== prevX || exp.y !== prevY) {
                 movedAny = true;
-                // FOG OF WAR: odkrývat jen při přechodu na další buňku, ne každý snímek
-                if (isSimulatedHere(playerId) && (Math.round(exp.x) !== Math.round(prevX) || Math.round(exp.y) !== Math.round(prevY))) {
-                    const moveRevealRadius = Math.max(5, 2 + Math.floor(Math.sqrt(exp.unitsLeft) / 2));
-                    const steps = Math.max(1, Math.ceil(Math.hypot(exp.x - prevX, exp.y - prevY)));
-                    for (let s = 1; s <= steps; s++) {
-                        revealMapAround(Math.round(prevX + (exp.x - prevX) * (s / steps)), Math.round(prevY + (exp.y - prevY) * (s / steps)), moveRevealRadius, playerId);
-                    }
-                }
+                revealAlong(playerId, prevX, prevY, exp.x, exp.y, exp.unitsLeft); // FOG OF WAR
             }
 
             if (exp.progress >= 1) {
                 exp.progress = 1;
                 // v234: Bráněnou základnu nejde zabrat pouhým dojezdem. Armáda u ní stojí
                 // a bojuje; jakmile obránci padnou, dojezd se vyhodnotí sám.
-                if (!exp.isRemote && isDefendedBase(playerId, G.getStructureAt(exp.targetX, exp.targetY))) {
+                if (isDefendedBase(playerId, G.getStructureAt(exp.targetX, exp.targetY))) {
                     if (!exp.besieging) {
                         exp.besieging = true;
-                        logFor(playerId, `Základnu brání armáda, nejdřív ji musíš porazit!`, 'warn');
+                        tell(playerId, `Základnu brání armáda, nejdřív ji musíš porazit!`, 'warn');
                     }
                     continue;
                 }
                 exp.arrived = true;
-                if (!exp.isRemote) {
-                    handleExpeditionArrival(playerId, exp);
-                }
+                if (!exp.garrison) handleExpeditionArrival(playerId, exp);
             }
         }
     }
@@ -442,28 +407,47 @@ function moveExpeditions(dt) {
 }
 
 function simulateArmies(dt) {
-    const fronts = stepArmies();
-    const dead = resolveFrontCombat(fronts, dt);
+    const armies = stepArmies();
+    const dead = resolveFrontCombat(armies, dt);
 
-    dead.forEach(({ playerId, exp }) => {
-        removeExpedition(playerId, exp.id);
-        if (gameState.currentLobbyId) removeExpeditionFromFirebase(playerId, exp.id);
-    });
-    if (dead.length > 0) {
-        stepArmies(); // uvolnit buňky padlých hned, ať po nich nezůstane stín do dalšího kroku
-        updateExpeditionsPanel();
+    if (!isClient()) {
+        warnAboutFlanks(armies);
+        dead.forEach(({ playerId, exp }) => {
+            if (exp.post === undefined) {
+                removeExpedition(playerId, exp.id);
+                tell(playerId, `Expedice #${exp.id} padla v boji.`, 'warn');
+            } else {
+                removeFallenGuards();
+                exp.touchedBy.forEach((units, id) => tell(id, `Strážci jsou poražení (${gameState.structures.get(exp.post).data.name}).`, 'win'));
+            }
+        });
+        if (dead.length > 0) {
+            stepArmies(); // uvolnit buňky padlých hned, ať po nich nezůstane stín do dalšího kroku
+            updateExpeditionsPanel();
+        }
+        captureMinesByProximity();
     }
 
-    captureMinesByProximity();
+    // Klient si stopu armád barví sám, ať je plynulá, a jednou za čas ji srovná podle hostitele
+    updateTerritory(allArmies(), dt);
+    if (!isClient()) updateMatch(dt);
     rebuildArmyTexture();
+}
+
+// v237: Jednou za boj řekne hráči, že jeho armádu někdo napadl z boku
+function warnAboutFlanks(armies) {
+    for (const exp of armies) {
+        if (exp.contactN === 0) exp.flankWarned = false;
+        if (exp.flankWarned || exp.flank < 0.5) continue;
+        exp.flankWarned = true;
+        tell(exp.ownerId, `Expedici #${exp.id} napadli z boku! Ztrácí víc vojáků a zakopání jí tam nepomáhá.`, 'warn');
+    }
 }
 
 // --- SKENOVÁNÍ DOLŮ (v175) ---
 // v233: Místo všech 1000 staveb každý snímek se hledá jen v okně kolem armády, 10x za sekundu.
 function captureMinesByProximity() {
     for (const playerId in gameState.players) {
-        // v187: Proximity capture vyhodnocujeme POUZE pro mě a pro AI (pokud jsem HOST)
-        if (!isSimulatedHere(playerId)) continue;
         const player = gameState.players[playerId];
         if (!player?.activeExpeditions) continue;
 
@@ -482,13 +466,13 @@ function captureMinesByProximity() {
 
                     const s = G.getStructureByHandle(handle);
                     if (!s || !s.type.includes('mine') || s.ownerId === playerId) continue;
-                    if (!isInReach(exp, s) || isGuarded(s)) continue;
-                    captureStructure(playerId, s.id, false, true);
+                    if (!isArmyNear(exp, s) || isGuarded(s)) continue;
+                    captureStructure(playerId, s.id, true);
 
                     // v234: Armáda dosáhne o kousek dál, než odkrývá mlhu. Bez odkrytí by důl
                     // nebyl vidět a dělníci by z něj neměli cestu.
                     if (s.ownerId === playerId) {
-                        const dist = Math.hypot(exp.x - (s.x + s.w / 2), exp.y - (s.y + s.h / 2));
+                        const mine = G.centreOf(s), dist = Math.hypot(exp.x - mine.x, exp.y - mine.y);
                         revealMapAround(cx, cy, Math.ceil(dist) + 2, playerId);
                     }
                 }
@@ -497,17 +481,12 @@ function captureMinesByProximity() {
     }
 }
 
-function isInReach(exp, struct) {
-    if (exp.x === undefined) return false;
-    const dist = Math.hypot(exp.x - (struct.x + struct.w / 2), exp.y - (struct.y + struct.h / 2));
-    return dist <= armyRadius(exp) + C.WORKER_PROXIMITY_RADIUS + Math.max(struct.w, struct.h) / 2;
-}
-
 // v234: Dokud u dolu nebo základny stojí armáda majitele, nejde je přebrat. U dolu by si ho
-// jinak dvě armády přebíraly 10x za sekundu a oběma by zmizelo všechno zlato.
+// jinak dvě armády přebíraly 10x za sekundu a oběma by zmizelo všechno zlato. Stejně brání důl strážci.
 function isGuarded(struct) {
+    if (guardsOf(struct)) return true;
     const owner = gameState.players[struct.ownerId];
-    return !!owner && owner.activeExpeditions.some(exp => isInReach(exp, struct));
+    return !!owner && owner.activeExpeditions.some(exp => isArmyNear(exp, struct));
 }
 
 function isDefendedBase(attackerId, struct) {
@@ -522,8 +501,9 @@ function updateWorkers(dt) {
     const effectiveDt = Math.min(dt, MAX_DT);
 
     gameState.structures.forEach(s => {
-        // v179: Dělníci jsou pouze pro doly a POUZE pro mé vlastní doly (aby je neviděli jiní hráči)
-        if (s.ownerId === gameState.myPlayerId && s.type.includes('mine')) {
+        // v235: Doly všech hráčů jedou podle stejných pravidel, jen se cizí dělníci nekreslí.
+        // v239: Klient v síti si pohybuje jen svými, a jen na okrasu: zlato počítá hostitel.
+        if (s.ownerId && s.type.includes('mine') && (!isClient() || s.ownerId === gameState.myPlayerId)) {
             if (!s.workerTimer) s.workerTimer = 0;
             s.workerTimer += dt; // Zde používáme plné dt pro catch-up
 
@@ -568,14 +548,7 @@ function updateWorkers(dt) {
             // Cesta skončila -> Doručení nebo smazání
             if (!w.isReturning) {
                 // DORUČENÍ NÁKLADU DO HRADU (v177)
-                const player = gameState.players[w.ownerId];
-                if (player && w.ownerId === gameState.myPlayerId) {
-                    const amount = w.type === 'crystal' ? 5 : 15;
-                    if (w.type === 'crystal') player.crystals += amount;
-                    else player.gold += amount;
-                    if (window.syncPlayerState) window.syncPlayerState();
-                    if (window.updateUI) window.updateUI();
-                }
+                if (!isClient()) gameState.players[w.ownerId].gold += w.rich ? 30 : 15;
 
                 // Došel k hradu -> zpět k dolu
                 w.isReturning = true;
@@ -597,7 +570,7 @@ function updateWorkers(dt) {
 
 function spawnWorker(mine) {
     const ownerId = mine.ownerId;
-    const base = Array.from(gameState.structures.values()).find(s => s.ownerId === ownerId && s.type.includes('base'));
+    const base = findBase(ownerId);
     if (!base) return;
 
     // CÍLENÍ NA OKRAJ HRADU (v177)
@@ -620,7 +593,7 @@ function spawnWorker(mine) {
     gameState.workers.push({
         ownerId,
         mineId: mine.id, // v179: Aby věděl kam se vrátit
-        type: mine.type.includes('crystal') ? 'crystal' : 'gold',
+        rich: !!mine.data.rich, // v236: Bohatý důl dává dvojnásobek
         startX: mineCenter.x,
         startY: mineCenter.y,
         route: route,
@@ -631,33 +604,15 @@ function spawnWorker(mine) {
     });
 }
 
+// Jednou za sekundu herního času
 function gameTick() {
     for (const playerId in gameState.players) {
         const player = gameState.players[playerId];
-        if (!player) continue;
-
-        // Příjem zlata (pasivní: base + village)
-        player.gold += player.income;
-
-        // Údržba budov
-        gameState.structures.forEach(s => {
-            if (s && s.ownerId === playerId && s.data && s.data.upkeep) {
-                player.gold -= s.data.upkeep.gold;
-            }
-        });
-
-        // Produkce krystalů z dolů (V v177 odstraněno ve prospěch dělníků)
-        // Krystaly se nyní přičítají v updateWorkers při doručení.
-
-        // v233: Boj běží v simulateArmies (10x za sekundu). Sem patří jen odeslání ztrát do sítě,
-        // jednou za sekundu, aby Host nezahltil Firebase.
-        if (player.activeExpeditions) {
-            if (gameState.currentLobbyId && gameState.isHost) {
-                player.activeExpeditions.forEach(exp => {
-                    if (exp.unitsDirty && exp.unitsLeft > 0) syncExpeditionToFirebase(playerId, exp);
-                    exp.unitsDirty = false;
-                });
-            }
+        if (isClient()) {
+            // Trasu vybrané armády klient jen kreslí, stačí mu ji občas spočítat znovu
+            player.activeExpeditions.forEach(exp => { exp.route = null; });
+        } else if (!player.defeated) {
+            player.gold += player.income; // pasivní příjem, zlato z dolů nosí dělníci
             handleMergingBetweenExpeditions(playerId); // v188: Merge Pass
         }
     }
@@ -668,131 +623,88 @@ function gameTick() {
 
 // v188: Funkce pro plynulé slučování expedic stejného hráče
 function handleMergingBetweenExpeditions(playerId) {
-    // VYZNAMNY FIX V228: Slučování letek zpracovává POUZE JEJICH MAJITEL. 
-    // Tím zamezíme masivnímu Firebase Race Conditionu, kdy Host a Klient pálili 
-    // syncExpeditionToFirebase současně (a Firebase na oplátku vracely přeškrtané smazané ghosty).
-    if (gameState.currentLobbyId && playerId !== gameState.myPlayerId) return;
-
-    const player = gameState.players[playerId];
-    if (!player || !player.activeExpeditions || player.activeExpeditions.length < 2) return;
+    const armies = gameState.players[playerId].activeExpeditions;
 
     // Merge probíhá pouze pokud obě expedice směřují na stejné místo a jsou u sebe
-    for (let i = 0; i < player.activeExpeditions.length; i++) {
-        for (let j = i + 1; j < player.activeExpeditions.length; j++) {
-            const e1 = player.activeExpeditions[i];
-            const e2 = player.activeExpeditions[j];
-
-            if (!e1 || !e2) continue;
-            if (e1.unitsLeft <= 0 || e2.unitsLeft <= 0) continue; // Neviditelní duchové z předchozích sessionů se nesmí slučovat
-
-            // Musí mít stejný cíl
+    for (let i = 0; i < armies.length; i++) {
+        for (let j = i + 1; j < armies.length; j++) {
+            const e1 = armies[i], e2 = armies[j];
+            if (e1.garrison || e2.garrison) continue; // posádku základny řídí match.js
             if (e1.targetX !== e2.targetX || e1.targetY !== e2.targetY) continue;
+            if (Math.hypot(e1.x - e2.x, e1.y - e2.y) >= 1.0) continue;
 
-            const p1 = getExpPos(e1), p2 = getExpPos(e2);
-            const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
-
-            if (dist < 1.0) {
-                // SLOUČENÍ!
-                // Očištění starých dat kvůli Firebase JSON restrikcím (NaN by schodilo celý serverový update)
-                const safeInitialE1 = isNaN(e1.initialUnits) || e1.initialUnits === undefined ? e1.unitsLeft : e1.initialUnits;
-                const safeInitialE2 = isNaN(e2.initialUnits) || e2.initialUnits === undefined ? e2.unitsLeft : e2.initialUnits;
-
-                // Ponecháme e1, přidáme k ní jednotky z e2
-                e1.unitsLeft += e2.unitsLeft;
-                e1.initialUnits = safeInitialE1 + safeInitialE2;
-
-                logFor(playerId, `Expedice #${e2.id} se sloučila s #${e1.id}. Celkem ${Math.round(e1.unitsLeft)} jednotek.`, 'info');
-
-                // Odstranit e2
-                const e2Id = e2.id;
-                removeExpedition(playerId, e2Id);
-
-                // Host zapisuje výsledek slučování všech hráčů pro všechny
-                if (gameState.currentLobbyId) {
-                    removeExpeditionFromFirebase(playerId, e2Id);
-                    syncExpeditionToFirebase(playerId, e1);
-                }
-
-                gameState.needsRedraw = true;
-                return; // Pro jistotu vyskočíme, abychom nenarušili indexy pole uprostřed smyčky
-            }
-        }
-    }
-}
-
-function redirectExpeditionToHome(playerId, exp) {
-    const base = Array.from(gameState.structures.values()).find(s => s.ownerId === playerId && s.type.includes('base'));
-    if (base) {
-        if (!exp.isReturning) {
-            logFor(playerId, `Expedice #${exp.id} panikaří a ustupuje k základně!`, 'warn');
-            exp.isReturning = true;
-            redirectExpedition(playerId, exp.id, base.x + base.w / 2, base.y + base.h / 2);
+            // Ponecháme e1, přidáme k ní jednotky z e2
+            e1.unitsLeft += e2.unitsLeft;
+            e1.initialUnits += e2.initialUnits;
+            removeExpedition(playerId, e2.id);
+            tell(playerId, `Expedice #${e2.id} se sloučila s #${e1.id}. Celkem ${Math.round(e1.unitsLeft)} jednotek.`, 'info');
+            return; // Pro jistotu vyskočíme, abychom nenarušili indexy pole uprostřed smyčky
         }
     }
 }
 
 export function removeExpedition(playerId, expId) {
     const player = gameState.players[playerId];
-    if (player) {
-        player.activeExpeditions = player.activeExpeditions.filter(e => e.id !== expId);
-
-        // MULTIPLAYER SYNC: Pouze majitel maže z Firebase!
-        if (playerId === gameState.myPlayerId && gameState.currentLobbyId) {
-            removeExpeditionFromFirebase(playerId, expId);
-        }
-
-        logFor(playerId, `Expedice #${expId} dorazila nebo byla zničena.`, 'info');
-    }
+    player.activeExpeditions = player.activeExpeditions.filter(e => e.id !== expId);
 }
 
 export function handleExpeditionArrival(playerId, exp) {
-    const tx = exp.targetX;
-    const ty = exp.targetY;
     const player = gameState.players[playerId];
-    if (!player) return;
-    // v233: Do logu jen moje expedice, AI soupeř by ho jinak zahltil
-    const say = playerId === gameState.myPlayerId ? logMessage : () => { };
+    revealArrival(playerId, exp);
 
-    // Dynamický rádius odhalení v cíli (výraznější pro větší armády)
-    const arrivalRevealRadius = Math.max(7, 4 + Math.floor(Math.sqrt(exp.unitsLeft) / 2));
-
-    if (isSimulatedHere(playerId)) {
-        revealMapAround(tx, ty, arrivalRevealRadius, playerId);
-    }
-
-    const struct = G.getStructureAt(tx, ty);
-
-    if (struct) {
-        if (struct.ownerId === playerId) {
-            // Posílení vlastní budovy (zatím jen log)
-            say(`Expedice #${exp.id} dorazila k vlastní budově ${struct.data.name}.`, 'info');
-        } else {
-            // Boj o budovu
-            if (isDefendedBase(playerId, struct)) return; // dojezd cizí armády ze sítě
-            const defenderId = struct.ownerId;
-            if (defenderId) {
-                // TODO: Skutečný souboj, zatím automatické obsazení
-                say(`Expedice #${exp.id} dobyla ${struct.data.name} pro ${player.name} !`, 'win');
-                struct.ownerId = playerId;
-                struct.type = 'owned_' + struct.type.replace('owned_', '').replace('visible_', '').replace('hidden_', '');
-            } else {
-                // Obsazení prázdné budovy
-                say(`Expedice #${exp.id} obsadila opuštěnou ${struct.data.name}.`, 'win');
-                struct.ownerId = playerId;
-                struct.type = 'owned_' + struct.type.replace('owned_', '').replace('visible_', '').replace('hidden_', '');
-            }
-        }
-    } else {
+    const struct = G.getStructureAt(exp.targetX, exp.targetY);
+    if (!struct) {
         // Pouze odhalujeme mapu, už nezabíráme území "flekem"
-        say(`Expedice #${exp.id} dorazila na pozici [${tx}, ${ty}].`, 'info');
+        tell(playerId, `Expedice #${exp.id} dorazila na pozici [${exp.targetX}, ${exp.targetY}].`, 'info');
+    } else if (struct.ownerId === playerId) {
+        // Posílení vlastní budovy (zatím jen log)
+        tell(playerId, `Expedice #${exp.id} dorazila k vlastní budově ${struct.data.name}.`, 'info');
+    } else if (/mine|crystal_site|base/.test(struct.type)) {
+        // v236: Samotný dojezd důl, krystalové místo ani základnu nezabere. Důl se platí
+        // a místo i základnu je potřeba chvíli držet, obojí se vyhodnocuje podle blízkosti armády.
+        const price = structurePrice(playerId, struct);
+        if (struct.type.includes('mine') && player.gold < price) {
+            tell(playerId, `Na ${struct.data.name} zatím nemáš dost zlata (stojí ${price}). Armáda u něj počká.`, 'warn');
+        } else if (struct.type.includes('base') && gameState.matchTime < C.BASE_SIEGE_FROM) {
+            tell(playerId, `Základnu jde dobýt až od ${C.BASE_SIEGE_FROM / 60}. minuty.`, 'warn');
+        }
+    } else if (struct.ownerId) {
+        // v240: Cizí budovu nejde koupit, armáda ji ale vezme zadarmo
+        tell(struct.ownerId, `${player.name} ti dobyl budovu ${struct.data.name}!`, 'warn');
+        tell(playerId, `Expedice #${exp.id} dobyla budovu ${struct.data.name}.`, 'win');
+        takeStructure(playerId, struct);
+    } else {
+        // Volná budova stojí stejně, ať ji hráč koupí na dálku, nebo k ní pošle armádu
+        const price = structurePrice(playerId, struct);
+        if (player.gold < price) {
+            tell(playerId, `Na budovu ${struct.data.name} nemáš dost zlata (stojí ${price}).`, 'warn');
+        } else {
+            player.gold -= price;
+            tell(playerId, `Expedice #${exp.id} koupila za ${price} zlata budovu ${struct.data.name}.`, 'win');
+            takeStructure(playerId, struct);
+        }
     }
-
-    recalculatePlayerIncome(playerId);
     updateUI();
-    updateActionPanel();
 }
 
-function aiDecisionLoop() {
+/** Budova přejde na hráče, ať ji koupil, nebo dobyl. */
+function takeStructure(playerId, struct) {
+    struct.ownerId = playerId;
+    struct.type = 'owned_' + struct.type.replace('owned_', '');
+    if (struct.type === 'owned_village' && !struct.data.drafted) {
+        struct.data.drafted = true; // v240: vojáci z vesnice se přidají jen jednou za zápas
+        gameState.players[playerId].units += struct.data.unit_bonus;
+    }
+    if (struct.type === 'owned_ancient_library') {
+        const { x, y } = G.centreOf(struct);
+        revealMapAround(x, y, struct.data.reveal_radius, playerId);
+    }
+    recalculatePlayerIncome(playerId);
+    updateActionPanel();
+    gameState.needsRedraw = true;
+}
+
+function decideForAI() {
     for (const pid in gameState.players) {
         if (gameState.players[pid].type === 'ai') {
             runAIDecision(pid);
@@ -802,20 +714,17 @@ function aiDecisionLoop() {
 
 // --- AKCE HRÁČE ---
 
-export function handleCellClick(x, y) {
-    const struct = G.getStructureAt(x, y);
+/** Vybere budovu, na kterou hráč klikl, nebo výběr zruší (null). */
+export function handleCellClick(struct) {
     gameState.selectedStructureId = struct ? struct.id : null;
     updateActionPanel();
     gameState.needsRedraw = true;
 }
 
 export function showExpeditionMenu(playerId, targetX, targetY, event) {
-    addExpeditionButton(createContextMenu(event.clientX, event.clientY), playerId, targetX, targetY);
-}
-
-function addExpeditionButton(menu, playerId, targetX, targetY) {
     const player = gameState.players[playerId];
     if (!player) return;
+    const menu = createContextMenu(event.clientX, event.clientY);
 
     const sliderPercent = document.getElementById('expedition-slider').value;
     const units = Math.max(1, Math.ceil(player.units * (sliderPercent / 100)));
@@ -829,274 +738,169 @@ function addExpeditionButton(menu, playerId, targetX, targetY) {
     menu.appendChild(btn);
 }
 
-export function showBuildMenu(playerId, x, y, event) {
-    const menu = createContextMenu(event.clientX, event.clientY);
-    const types = ['mine', 'barracks', 'watchtower'];
-
-    // v234: Stavební menu se otevírá i kolem základny, vyslat armádu tam musí jít pořád
-    addExpeditionButton(menu, playerId, x, y);
-
-    types.forEach(type => {
-        const def = C.BUILDINGS[type];
-        if (!def) return;
-        const crystals = def.cost.crystals || 0;
-        const hasRoom = canBuildAt(playerId, x, y, def.size);
-        const btn = document.createElement('button');
-        btn.textContent = `Postavit ${def.name} (${def.cost.gold} zlata${crystals ? `, ${crystals} krystalů` : ''})${hasRoom ? '' : ' - málo místa'}`;
-        btn.onclick = () => {
-            buildStructure(playerId, x, y, type);
-            removeContextMenu();
-        };
-        const player = gameState.players[playerId];
-        if (!hasRoom || (player && (player.gold < (def.cost.gold || 0) || player.crystals < crystals))) btn.disabled = true;
-        menu.appendChild(btn);
-    });
-}
-
 export function showCaptureMenu(playerId, struct, event) {
     const menu = createContextMenu(event.clientX, event.clientY);
     const player = gameState.players[playerId];
     if (!player) return;
 
+    const price = structurePrice(playerId, struct);
     const btn = document.createElement('button');
-    btn.textContent = `Obsadit ${struct.data.name} (${struct.data.cost} zlata)`;
+    btn.textContent = `Obsadit ${struct.data.name} (${price} zlata)`;
     btn.onclick = () => {
         captureStructure(playerId, struct.id);
         removeContextMenu();
     };
-    if (player.gold < (struct.data.cost || 0)) btn.disabled = true;
+    if (player.gold < price) btn.disabled = true;
     menu.appendChild(btn);
 }
 
 
-export function launchExpedition(playerId, targetX, targetY, units, sourceX = null, sourceY = null) {
-    const player = gameState.players[playerId];
-    if (!player || player.units < units) return;
+// v239: Všechny povely hráče začínají dotazem askHost(). V síťové hře ho pošle hostiteli a tady skončí,
+// v lokální hře a u hostitele se povel provede rovnou.
 
-    // Dynamické určení startu - buď z parametru, nebo z hlavní základny hráče
-    let finalSourceX = sourceX;
-    let finalSourceY = sourceY;
+let armyCounter = 0;
 
-    if (finalSourceX === null || finalSourceY === null) {
-        // Hledáme základnu podle ID hráče
-        const structures = Array.from(gameState.structures.values());
-        console.log(`[DEBUG] launchExpedition: Hledám základnu pro ${playerId}. Celkem budov: ${structures.length}`);
-
-        const base = structures.find(s => {
-            const match = (s.ownerId === playerId && s.type.includes('base'));
-            if (s.type.includes('base')) {
-                console.log(`[DEBUG] - Kontrola budovy ${s.id}: type=${s.type}, owner=${s.ownerId}, match=${match}`);
-            }
-            return match;
-        });
-
-        if (base) {
-            finalSourceX = base.x + Math.floor(base.w / 2);
-            finalSourceY = base.y + Math.floor(base.h / 2);
-        } else {
-            console.error(`[CRITICAL] Hráč ${playerId} nemá na mapě žádnou základnu! Jednotky nevyslány.`);
-            logMessage("Nemůžeš vyslat jednotky, tvoje základna byla zničena nebo chybí!", 'error');
-            return;
-        }
-    }
-
-    player.units -= units;
-    const dist = Math.hypot(targetX - finalSourceX, targetY - finalSourceY);
-    const duration = (dist / C.EXPEDITION_SPEED) * 1000; // ms
-
+/** Postaví na mapu novou armádu. Čísla rozdává jen ten, kdo hru počítá, takže se dvě stejná nepotkají. */
+export function createExpedition(playerId, x, y, targetX, targetY, units) {
     const exp = {
-        id: 'exp_' + Date.now() + '_' + Math.floor(Math.random() * 10000), // Bezpečné unikátní ID (řeší kolize po F5)
-        startX: finalSourceX,
-        startY: finalSourceY,
-        targetX,
-        targetY,
-        unitsLeft: units,
-        initialUnits: units,
-        x: finalSourceX,
-        y: finalSourceY,
-        progress: 0,
-        startTime: getServerTime(), // v190 Sync
-        duration: duration,
-        isHolding: false,
-        arrived: false
+        id: ++armyCounter, x, y, targetX, targetY,
+        unitsLeft: units, initialUnits: units, progress: 0, isHolding: false, arrived: false
     };
-    player.activeExpeditions.push(exp);
-    updateExpeditionsPanel();
-    updateUI();
-    logFor(playerId, `Expedice #${exp.id} vyslána na [${targetX}, ${targetY}] s ${units} jednotkami.`);
-
-    // MULTIPLAYER SYNC
-    if (gameState.currentLobbyId && (playerId === gameState.myPlayerId || (playerId.startsWith('ai_') && gameState.isHost))) {
-        syncExpeditionToFirebase(playerId, exp);
-    }
+    gameState.players[playerId].activeExpeditions.push(exp);
+    return exp;
 }
 
+export function launchExpedition(playerId, targetX, targetY, units) {
+    if (askHost('launch', targetX, targetY, units)) return;
+    const player = gameState.players[playerId];
+    if (!player || player.units < units) return;
+    const base = findBase(playerId);
+    if (!base) {
+        tell(playerId, "Nemůžeš vyslat jednotky, tvoje základna byla zničena nebo chybí!", 'warn');
+        return;
+    }
+    ({ x: targetX, y: targetY } = nearestStandable(targetX, targetY)); // v238: do hor dojít nejde
+
+    player.units -= units;
+    const start = G.centreOf(base);
+    const exp = createExpedition(playerId, start.x, start.y, targetX, targetY, units);
+    updateExpeditionsPanel();
+    updateUI();
+    tell(playerId, `Expedice #${exp.id} vyslána na [${targetX}, ${targetY}] s ${units} jednotkami.`);
+}
 
 export function redirectExpedition(playerId, expId, targetX, targetY) {
-    const player = gameState.players[playerId];
-    if (!player) return;
-    const exp = player.activeExpeditions.find(e => e.id === expId);
+    if (askHost('redirect', expId, targetX, targetY)) return;
+    const exp = gameState.players[playerId]?.activeExpeditions.find(e => e.id === expId);
     if (!exp) return;
+    ({ x: targetX, y: targetY } = nearestStandable(targetX, targetY));
 
-    // Aktuální pozice se stává novým startem
-    const { x: curX, y: curY } = getExpPos(exp);
-
-    exp.startX = curX;
-    exp.startY = curY;
     exp.targetX = targetX;
     exp.targetY = targetY;
     exp.progress = 0;
     exp.arrived = false;
     exp.besieging = false;
     exp.isHolding = false;
-
-    // Přepočet času pro synchronizaci k pohybu
-    const newDist = Math.hypot(targetX - curX, targetY - curY);
-    exp.duration = (newDist / C.EXPEDITION_SPEED) * 1000;
-    exp.startTime = getServerTime(); // v190 Sync
-
+    exp.blocked = false;
+    exp.dug = 0; // v237: Kdo se zvedne z místa, o zakopání přijde
+    exp.garrison = false; // v236: Posádka, které hráč dá rozkaz, je dál obyčejná armáda
+    exp.route = null;
     gameState.needsRedraw = true;
 
-    logFor(playerId, `Expedice #${exp.id} přesměrována na [${Math.round(targetX)}, ${Math.round(targetY)}].`);
+    tell(playerId, `Expedice #${exp.id} přesměrována na [${targetX}, ${targetY}].`);
+}
 
-    // MULTIPLAYER SYNC PESMROVN
-    // Pokud použijeme partialUpdate = true, pošle to do Firebase přes příkaz update()
-    // pouze souřadnice. Nepošle se proměnná `unitsLeft`.
-    if (gameState.currentLobbyId && (playerId === gameState.myPlayerId || (playerId.startsWith('ai_') && gameState.isHost))) {
-        syncExpeditionToFirebase(playerId, exp, true);
+// v237: Povel Stát. Armáda se zastaví a zakopává se, druhé zmáčknutí ji zase pošle dál.
+export function toggleHold(playerId, expId) {
+    if (askHost('hold', expId)) return;
+    const exp = gameState.players[playerId]?.activeExpeditions.find(e => e.id === expId);
+    if (!exp) return;
+    exp.isHolding = !exp.isHolding;
+    exp.blocked = false;
+    exp.dug = 0;
+    gameState.needsRedraw = true;
+    if (exp.isHolding) {
+        tell(playerId, `Expedice #${exp.id} stojí a zakopává se. Čelní útok jí pak ublíží o čtvrtinu míň.`, 'info');
     }
 }
 
 export function splitExpedition(playerId, expId, targetX, targetY, percent) {
-    const player = gameState.players[playerId];
-    if (!player) return;
-    const exp = player.activeExpeditions.find(e => e.id === expId);
+    if (askHost('split', expId, targetX, targetY, percent)) return;
+    const exp = gameState.players[playerId]?.activeExpeditions.find(e => e.id === expId);
     if (!exp || exp.unitsLeft < 2) return;
+    ({ x: targetX, y: targetY } = nearestStandable(targetX, targetY));
 
     const splitUnits = Math.max(1, Math.floor(exp.unitsLeft * (percent / 100)));
     exp.unitsLeft -= splitUnits;
     exp.initialUnits = exp.unitsLeft; // Reset vizulu pro zbytek
 
-    const { x: curX, y: curY } = getExpPos(exp);
-
     // Vytvoření nové expedice z odštěpených jednotek
-    const dist = Math.hypot(targetX - curX, targetY - curY);
-    const duration = (dist / C.EXPEDITION_SPEED) * 1000;
-
-    const newExp = {
-        id: 'exp_' + Date.now() + '_' + Math.floor(Math.random() * 10000), // Fix F5 kolizí u odštěpených
-        startX: curX,
-        startY: curY,
-        targetX,
-        targetY,
-        unitsLeft: splitUnits,
-        initialUnits: splitUnits,
-        x: curX,
-        y: curY,
-        progress: 0,
-        startTime: getServerTime(), // v191 Sync
-        duration: duration,
-        isHolding: false
-    };
-    player.activeExpeditions.push(newExp);
-    logFor(playerId, `Expedice #${exp.id} rozdělena! Nová expedice #${newExp.id} vyslána s ${splitUnits} jednotkami.`);
-
-    // MULTIPLAYER SYNC ROZDLEN A ZMENEN PVODN
-    if (gameState.currentLobbyId && (playerId === gameState.myPlayerId || (playerId.startsWith('ai_') && gameState.isHost))) {
-        syncExpeditionToFirebase(playerId, exp);
-        syncExpeditionToFirebase(playerId, newExp);
-    }
+    const newExp = createExpedition(playerId, exp.x, exp.y, targetX, targetY, splitUnits);
+    newExp.anchor = exp.anchor; // v235: Odštěpený oddíl stojí tam, kde původní armáda (ne třeba za zdí)
+    tell(playerId, `Expedice #${exp.id} rozdělena! Nová expedice #${newExp.id} vyslána s ${splitUnits} jednotkami.`);
 }
 
 export function gatherExpeditions(playerId, targetX, targetY) {
+    if (gameState.selectedExpeditionIds.length === 0) return;
+
+    // Tahle funkce armády jen nasměruje k sobě. Sloučí se samy v gameTick (Merge Pass), až se potkají.
+    gameState.selectedExpeditionIds.forEach(id => redirectExpedition(playerId, id, targetX, targetY));
+    logMessage(`Vydán rozkaz ke sjednocení u [${targetX}, ${targetY}].`, 'info');
+}
+
+/** Naverbuje vojáky do zásoby. count je počet, nebo 'max' za všechno zlato. */
+export function buyUnits(playerId, count) {
+    if (askHost('buy', count)) return;
     const player = gameState.players[playerId];
     if (!player) return;
-
-    const selectedIds = gameState.selectedExpeditionIds;
-    if (selectedIds.length === 0) return;
-
-    // Tato funkce nov� pouze nasm�ruje jednotky k sob�. 
-    // Fyzick� slou�en� prob�hne plynule v gameTick (Merge Pass), a� se k sob� arm�dy p�ibl��.
-    selectedIds.forEach(id => {
-        redirectExpedition(playerId, id, targetX, targetY);
-    });
-
-    logMessage(`Vyd�n rozkaz ke sjednocen� u [${targetX}, ${targetY}].`, 'info');
-}
-
-export function buildStructure(playerId, x, y, type, isRemoteAction = false, remoteId = null) {
-    const structDef = C.BUILDINGS[type];
-    const player = gameState.players[playerId];
-    if (!structDef || !player) return;
-
-    if (!isRemoteAction) {
-        const { gold = 0, crystals = 0 } = structDef.cost;
-        if (player.gold < gold || player.crystals < crystals) return;
-        if (!canBuildAt(playerId, x, y, structDef.size)) return;
-        player.gold -= gold;
-        player.crystals -= crystals;
+    const affordable = affordableRecruits(player);
+    const units = count === 'max' ? affordable : count;
+    if (!Number.isInteger(units) || units < 1 || units > affordable) return;
+    player.gold -= recruitCost(player, units);
+    player.units += units;
+    if (armySize(player) >= supplyLimit(player) && !player.knowsSupply) {
+        player.knowsSupply = true;
+        tell(playerId, `Víc než ${supplyLimit(player)} vojáků tvoje země neuživí, další stojí ${C.UNIT_COST_OVER_LIMIT} zlata místo ${C.UNIT_COST}. Zaber větší území.`, 'warn');
     }
-
-    // Cena musí být číslo jako u budov z mapy, jinak by obsazení nepřítelem udělalo ze zlata NaN
-    const data = { ...structDef, cost: structDef.cost.gold };
-    const id = remoteId || `build_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-    createStructure('owned_' + type, x, y, structDef.size, structDef.size, data, playerId, id);
     updateUI();
-
-    // MULTIPLAYER SYNC: bez toho by postavenou budovu viděl jen její majitel
-    if (!isRemoteAction && gameState.currentLobbyId) {
-        syncActionToFirebase({ type: 'build', structureId: id, buildingType: type, x, y, playerId });
-    }
 }
 
-export function captureStructure(playerId, structId, isRemoteAction = false, isProximity = false) {
+export function captureStructure(playerId, structId, isProximity = false) {
+    if (askHost('capture', structId)) return;
     const struct = gameState.structures.get(structId);
     const player = gameState.players[playerId];
-    if (!struct || !player) return;
+    // Povel z dvojkliku může přijít dvakrát, vlastní budovu znovu platit nejde
+    if (!struct || !player || struct.ownerId === playerId) return;
 
-    // v179: Doly se nesmí dát "koupit" přes UI. Pouze blízkostí.
-    if (struct.type.includes('mine') && !isProximity && !isRemoteAction) {
-        logMessage(`Tento důl musíš aktivovat přiblížením jednotky!`, 'warn');
-        return;
-    }
-
-    // v234: Koupit jde jen budova, kterou hráč na mapě vidí, a nikdy ne základna
-    if (!isRemoteAction && !isProximity) {
-        if (!G.isVisible(struct.x, struct.y, playerId)) return;
-        if (struct.type.includes('base')) {
-            logFor(playerId, `Základnu nejde koupit, musíš ji dobýt armádou!`, 'warn');
+    // v234: Koupit jde jen budova, kterou hráč na mapě vidí
+    // v179: Doly, krystalová místa a základny se nekupují na dálku, k těm musí armáda
+    if (!isProximity) {
+        if (!G.isStructureVisible(struct, playerId)) return;
+        let refusal = null;
+        if (struct.type.includes('mine')) refusal = `Tento důl musíš aktivovat přiblížením jednotky!`;
+        else if (struct.type.includes('base')) refusal = `Základnu nejde koupit, musíš ji dobýt armádou!`;
+        else if (struct.type.includes('crystal_site')) refusal = `Krystalové místo nejde koupit, pošli k němu armádu!`;
+        else if (struct.ownerId) refusal = `Cizí budovu nejde koupit, pošli k ní armádu!`;
+        if (refusal) {
+            tell(playerId, refusal, 'warn');
             return;
         }
     }
 
-    if (!isRemoteAction && player.gold < (struct.data.cost || 0)) return;
-
-    if (!isRemoteAction) player.gold -= (struct.data.cost || 0);
-    struct.ownerId = playerId;
-
-    // v187: Agresivní normalizace typu budovy (odstranění všech prefixů před přidáním owned_)
-    // Dříve se stávalo, že typ byl např. 'owned_owned_mine', což rozbíjelo ikony (otazníky ??).
-    const baseType = struct.type.replace('owned_', '').replace('visible_', '').replace('hidden_', '');
-    struct.type = 'owned_' + baseType;
-
-    if (struct.type === 'owned_village') player.units += struct.data.unit_bonus;
-    if (struct.type === 'owned_ancient_library') revealMapAround(struct.x, struct.y, struct.data.reveal_radius, playerId);
-
+    const price = structurePrice(playerId, struct);
+    if (player.gold < price) return;
+    player.gold -= price;
+    takeStructure(playerId, struct);
     updateUI();
-    updateActionPanel();
-    recalculatePlayerIncome(playerId);
-    gameState.needsRedraw = true;
-    if (playerId === gameState.myPlayerId || G.isVisible(struct.x, struct.y, gameState.myPlayerId)) {
-        logMessage(`Budova ${struct.data.name} byla obsazena hráčem ${player.name}!`, 'win');
-    }
 
-    // MULTIPLAYER SYNC
-    if (!isRemoteAction && gameState.currentLobbyId) {
-        syncActionToFirebase({
-            type: 'capture',
-            structureId: structId,
-            playerId: playerId
-        });
+    const isMine = struct.type.includes('mine');
+    if (isMine) {
+        const next = structurePrice(playerId, { type: 'mine', ownerId: null, data: {} });
+        tell(playerId, `${struct.data.name} je tvůj za ${price} zlata. Další volný důl bude stát ${next}.`, 'win');
+    }
+    for (const otherId in gameState.players) {
+        if (otherId === playerId ? isMine : !G.isStructureVisible(struct, otherId)) continue;
+        tell(otherId, `Budova ${struct.data.name} byla obsazena hráčem ${player.name}!`, 'win');
     }
 }
 
@@ -1130,8 +934,8 @@ export function revealMapAround(cx, cy, radius, playerId = gameState.myPlayerId)
     const isMe = playerId === gameState.myPlayerId;
     const r2 = radius * radius;
 
-    for (let y = Math.max(0, cy - radius); y <= Math.min(C.GRID_SIZE - 1, cy + radius); y++) {
-        for (let x = Math.max(0, cx - radius); x <= Math.min(C.GRID_SIZE - 1, cx + radius); x++) {
+    for (let y = Math.max(0, Math.ceil(cy - radius)); y <= Math.min(C.GRID_SIZE - 1, cy + radius); y++) {
+        for (let x = Math.max(0, Math.ceil(cx - radius)); x <= Math.min(C.GRID_SIZE - 1, cx + radius); x++) {
             if ((x - cx) * (x - cx) + (y - cy) * (y - cy) > r2) continue;
             const idx = y * G.N + x;
             if (G.visible[idx] & bit) continue;
@@ -1150,6 +954,5 @@ export function revealMap(playerId = gameState.myPlayerId) {
 }
 
 // Export pro onclick v HTML
-window.captureStructure = captureStructure;
 window.revealMap = revealMap;
 window.initGame = initGame;

@@ -1,20 +1,25 @@
-console.log('[INPUT] input.js loaded v=234');
+console.log('[INPUT] input.js loaded v=240');
 
-import { ui, updateSliderLabel, logMessage, removeContextMenu } from './ui.js?v=234';
-import { viewportState, gameState } from './state.js?v=234';
-import * as C from './config.js?v=234';
-import { gatherExpeditions, launchExpedition, redirectExpedition, initGame, handleCellClick, captureStructure, showExpeditionMenu, showBuildMenu, showCaptureMenu, splitExpedition, centerCameraOnBase } from './game.js?v=234';
-import { updateUI } from './ui.js?v=234';
-import * as G from './grid.js?v=234';
-import { getArmyAt, armyRadius } from './armies.js?v=234';
-import { canBuildAt } from './utils.js?v=234';
-import { syncExpeditionToFirebase } from './multiplayer.js?v=234';
+import { ui, updateSliderLabel, logMessage, removeContextMenu } from './ui.js?v=240';
+import { viewportState, gameState } from './state.js?v=240';
+import * as C from './config.js?v=240';
+import { gatherExpeditions, redirectExpedition, handleCellClick, captureStructure, showExpeditionMenu, showCaptureMenu, splitExpedition, toggleHold, centerCameraOnBase, buyUnits } from './game.js?v=240';
+import * as G from './grid.js?v=240';
+import { getArmyAt, armyRadius } from './armies.js?v=240';
 
 // Stav klávesy Q
 let isQPressed = false;
 
 window.addEventListener('keydown', (e) => {
+    // v240: Zkratky platí jen ve hře. V menu kvůli nim nešla do přezdívky napsat mezera.
+    if (!gameState.players[gameState.myPlayerId] || e.target.closest?.('input[type="text"]')) return;
+
+    if (e.code === 'Space') {
+        e.preventDefault();
+        centerCameraOnBase();
+    }
     if (e.code === 'KeyQ') isQPressed = true;
+    if (e.repeat) return; // podržená klávesa nesmí rozkaz vydávat pořád dokola
 
     // Klávesové zkratky
     if (e.code === 'KeyG') {
@@ -25,24 +30,9 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyH') {
         const player = gameState.players[gameState.myPlayerId];
         if (player) {
-            player.activeExpeditions.forEach(exp => {
-                if (gameState.selectedExpeditionIds.includes(exp.id)) {
-                    exp.isHolding = !exp.isHolding;
-                    console.log(`Expedice #${exp.id} holding: ${exp.isHolding}`);
-
-                    // v184 SYNC: Zastavení se musí poslat do Firebase!
-                    if (gameState.currentLobbyId) {
-                        syncExpeditionToFirebase(gameState.myPlayerId, exp);
-                    }
-                }
-            });
+            gameState.selectedExpeditionIds.forEach(id => toggleHold(gameState.myPlayerId, id));
             gameState.needsRedraw = true;
         }
-    }
-
-    if (e.code === 'Space') {
-        e.preventDefault();
-        centerCameraOnBase();
     }
 });
 
@@ -132,7 +122,7 @@ function onMouseUp(e) {
         if (gameState.selectionBox.active) {
             // Ukonen vbrov box
             if (viewportState.didDrag) {
-                performBoxSelection();
+                performBoxSelection(e.shiftKey);
             }
             gameState.selectionBox.active = false;
         } else if (isPanning) {
@@ -154,11 +144,13 @@ function onMouseUp(e) {
         gameState.selectionBox.active = false;
         isPanning = false;
     }
+    // v240: Tažení skončilo. Dřív to zůstalo zapnuté a pravé tlačítko pak po posunutí mapy nefungovalo.
+    if (!gameState.selectionBox.active && !isPanning) viewportState.didDrag = false;
 
     gameState.needsRedraw = true;
 }
 
-function performBoxSelection() {
+function performBoxSelection(addToSelection) {
     const box = gameState.selectionBox;
     const x1 = Math.min(box.startX, box.endX);
     const y1 = Math.min(box.startY, box.endY);
@@ -185,7 +177,8 @@ function performBoxSelection() {
         }
     });
 
-    gameState.selectedExpeditionIds = selectedIds;
+    // v240: Se Shiftem se armády k výběru přidají
+    gameState.selectedExpeditionIds = addToSelection ? [...new Set([...gameState.selectedExpeditionIds, ...selectedIds])] : selectedIds;
     if (selectedIds.length > 0) {
         gameState.selectedStructureId = null; // Zruit vbr budovy pi vbru armdy
     }
@@ -234,7 +227,7 @@ function getGridCoordsFromEvent(e) {
 // Co je schované v mlze, nejde koupit a ovládání to nesmí prozradit.
 function getSeenStructureAt(x, y) {
     const struct = G.getStructureAt(x, y);
-    return struct && G.isVisible(struct.x, struct.y, gameState.myPlayerId) ? struct : null;
+    return struct && G.isStructureVisible(struct, gameState.myPlayerId) ? struct : null;
 }
 
 function onGridClick(e) {
@@ -258,13 +251,17 @@ function onGridClick(e) {
     }
 
     if (hitExp) {
-        gameState.selectedExpeditionIds = [hitExp.id];
+        // v240: Shift armádu k výběru přidá, nebo ji z něj zase odebere
+        const selected = gameState.selectedExpeditionIds;
+        if (!e.shiftKey) gameState.selectedExpeditionIds = [hitExp.id];
+        else if (selected.includes(hitExp.id)) gameState.selectedExpeditionIds = selected.filter(id => id !== hitExp.id);
+        else gameState.selectedExpeditionIds = [...selected, hitExp.id];
         gameState.selectedStructureId = null;
         gameState.needsRedraw = true;
         return;
     }
 
-    handleCellClick(coords.x, coords.y);
+    handleCellClick(getSeenStructureAt(coords.x, coords.y));
 }
 
 // Odstrann nativnho dvojkliku z canvasu (byl pesunut na 2x prav a 2x lev)
@@ -272,28 +269,23 @@ ui.viewport.addEventListener('click', (e) => {
     // Oeteno z onMouseUp (normln klik), nen poteba nativn listener 
 });
 
+// v194: Po pravém dvojkliku se nesmí otevřít kontextové menu. Prohlížeč ho podle systému ohlásí hned,
+// nebo až po puštění tlačítka, proto značka platí do dalšího stisku myši (v240).
+let justHandledDoubleClick = false;
+
 function handleRightClick(e) {
     e.preventDefault();
-    if (viewportState.didDrag) return;
-    // v194 FIX: Pokud jsme právě zpracovali double-click, neotevírat kontextové menu
-    if (typeof justHandledDoubleClick !== 'undefined' && justHandledDoubleClick) return;
+    if (viewportState.didDrag || justHandledDoubleClick) return;
     const coords = getGridCoordsFromEvent(e);
     if (!coords) return;
 
     const struct = getSeenStructureAt(coords.x, coords.y);
 
-    if (!G.isVisible(coords.x, coords.y, gameState.myPlayerId)) {
-        showExpeditionMenu(gameState.myPlayerId, coords.x, coords.y, e);
+    // v236: Důl, krystalové místo, základna ani cizí budova (v240) se nekupují z dálky, pravý klik k nim posílá armádu
+    if (struct && !struct.ownerId && !/mine|crystal_site|base/.test(struct.type)) {
+        showCaptureMenu(gameState.myPlayerId, struct, e);
     } else {
-        if (canBuildAt(gameState.myPlayerId, coords.x, coords.y)) {
-            showBuildMenu(gameState.myPlayerId, coords.x, coords.y, e);
-        } else if (struct && struct.ownerId !== gameState.myPlayerId && !struct.type.includes('base')) {
-            // Cizí základna se nekupuje, na tu se jen posílá armáda (větev níže)
-            showCaptureMenu(gameState.myPlayerId, struct, e);
-        } else {
-            // v184: Pokud kliknu na PRÁZNÉ OBJEVENÉ pole (neutrální), nabídnu vyslání expedice
-            showExpeditionMenu(gameState.myPlayerId, coords.x, coords.y, e);
-        }
+        showExpeditionMenu(gameState.myPlayerId, coords.x, coords.y, e);
     }
 }
 
@@ -342,11 +334,10 @@ export function attachEventListeners(initGame) {
     let rightClickTimeout = null;
     let rightClickCount = 0;
 
-    // v194 FIX: Flag, který zabraňuje zobrazit kontextové menu po právním dvojkliku
-    let justHandledDoubleClick = false;
-
-    ui.viewport.addEventListener('mousedown', (e) => {
-        if (e.button === 2) {
+    window.addEventListener('mousedown', (e) => {
+        justHandledDoubleClick = false;
+        // v240: Druhý klik často padne na menu, které otevřel ten první
+        if (e.button === 2 && e.target.closest('#game-viewport, .context-menu')) {
             e.preventDefault(); // Zabrauje vchozmu chovn pro jistotu
             rightClickCount++;
             if (rightClickCount === 1) {
@@ -358,11 +349,10 @@ export function attachEventListeners(initGame) {
                 // Druh klik v asovm limitu!
                 clearTimeout(rightClickTimeout);
                 rightClickCount = 0;
-                justHandledDoubleClick = true; // Nastavíme flag
+                if (gameState.selectedExpeditionIds.length === 0) return; // není koho poslat, menu zůstane
+                justHandledDoubleClick = true;
                 removeContextMenu(); // Uklidme dialog z prvnho kliku!
                 handleRightDoubleClick(e);
-                // Reset flagu po krátké prodlevě (aby contextmenu event stiáhl)
-                setTimeout(() => { justHandledDoubleClick = false; }, 100);
             }
         }
     });
@@ -372,36 +362,13 @@ export function attachEventListeners(initGame) {
         if (!e.target.closest('.context-menu')) removeContextMenu();
     });
     ui.resetBtn.addEventListener('click', () => {
-        if (confirm('Opravdu chcete hru ukon�it a vr�tit se do hlavn� nab�dky?')) {
+        if (confirm('Opravdu chcete hru ukončit a vrátit se do hlavní nabídky?')) {
             window.location.reload();
         }
     });
-    const buyUnit = (count) => {
-        const player = gameState.players[gameState.myPlayerId];
-        if (!player) return;
-
-        let purchasable = count;
-        if (count === 'max') {
-            purchasable = Math.floor(player.gold / C.UNIT_COST);
-        }
-
-        // Fix: Ochrana proti NaN
-        if (isNaN(purchasable) || purchasable < 0) purchasable = 0;
-
-        // Ochrana pro p��pad, �e hr�� nem� na 10, ale klikne na 10 (tla��tko by m�lo b�t disabled, ale pro jistotu)
-        if (count !== 'max' && player.gold < purchasable * C.UNIT_COST) return;
-
-        const totalCost = purchasable * C.UNIT_COST;
-        if (player.gold >= totalCost && purchasable > 0) {
-            player.gold -= totalCost;
-            player.units += purchasable;
-            updateUI();
-        }
-    };
-
-    ui.buyUnitBtn1.addEventListener('click', () => buyUnit(1));
-    ui.buyUnitBtn10.addEventListener('click', () => buyUnit(10));
-    ui.buyUnitBtnMax.addEventListener('click', () => buyUnit('max'));
+    ui.buyUnitBtn1.addEventListener('click', () => buyUnits(gameState.myPlayerId, 1));
+    ui.buyUnitBtn10.addEventListener('click', () => buyUnits(gameState.myPlayerId, 10));
+    ui.buyUnitBtnMax.addEventListener('click', () => buyUnits(gameState.myPlayerId, 'max'));
 
     const resizeObserver = new ResizeObserver(() => {
         ui.canvas.width = ui.viewport.clientWidth;
