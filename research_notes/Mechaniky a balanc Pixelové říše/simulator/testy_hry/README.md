@@ -37,5 +37,5 @@ výpočtu, proto se velké vzorky pouštějí po částech naráz a výstup kaž
 ## Síť s napodobenou databází
 
 - `node n1.mjs 2 1` celý zápas dvou hráčů (až čtyř), každou minutu porovná stav všech
-- `node n2.mjs kratky` co se stane při potížích; dál `dlouhy`, `hostitelVypadl`, `hostitelOdesel`, `hostitelZmizel`, `odchodTri`, `pet`, `jmena`, `podvrh`, `pomaly`, `plynule`, `stara`, `verze`, `zpozdeni`, `konecVypadku`
+- `node n2.mjs kratky` co se stane při potížích; dál `dlouhy`, `hostitelVypadl`, `hostitelOdesel`, `hostitelZmizel`, `odchodTri`, `pet`, `jmena`, `podvrh`, `pomaly`, `plynule`, `stara`, `verze`, `zpozdeni`, `konecVypadku`, `konecZila`
 - `node server.mjs 8123 40` hra v prohlížeči s databází v paměti a zpožděním 40 ms, bez skutečného Firebase

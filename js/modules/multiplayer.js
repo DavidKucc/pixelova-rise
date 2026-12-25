@@ -271,7 +271,8 @@ function packNow() {
         }
     }
     return {
-        no: ++sentNo, clock: Math.round(clock * 100) / 100, time: round1(gameState.matchTime), over: gameState.matchOver,
+        // Čas se zaokrouhluje dolů, jinak by ostatní viděli žílu otevřenou o chvilku dřív než hostitel
+        no: ++sentNo, clock: Math.round(clock * 100) / 100, time: Math.floor(gameState.matchTime * 10) / 10, over: gameState.matchOver,
         players: playerList().map(p => [Math.floor(p.gold), p.units, p.income, p.points, p.land, p.defeated ? 1 : 0]),
         armies, guards: gameState.guards.posts.map(e => Math.max(0, Math.ceil(e.unitsLeft))),
         progress, veins: knownVeins().map(v => [gameState.veins.indexOf(v), Math.ceil(v.gold), v.miner ? gameState.players[v.miner].index : -1]),
