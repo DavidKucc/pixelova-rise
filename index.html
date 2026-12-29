@@ -1,150 +1,55 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="cs">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pixelová Říše - Vylepšená Verze</title>
-    <link rel="icon" href="data:;base64,iVBORw0KGgo=">
-    <link rel="stylesheet" href="style.css?v=240">
+<meta charset="utf-8">
+<!-- Hlavní adresa webu. Styl i skripty se berou ze složky pokusu, původní hra je v puvodni.html. -->
+<base href="research_notes/Osady%20pr%C5%AFzkum%20a%20zima/hra/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixelová Říše: osady, průzkum a zima (zkušební verze)</title>
+<meta name="claude:search" content="Hratelná strategie v reálném čase proti počítači na malované mapě. Mapa je pokaždé jiná. Hráč posílá zvěda, zakládá osady a dává jim obory, drží vzácná místa, bojuje o ohlášený poklad, verbuje kopiníky, lučištníky a jezdce, odřezává soupeřovu zem od hradu, v zimě přechází zamrzlé řeky a dobývá hrady. Zkušební verze hry Pixelová Říše, podobná Northgardu, Settlers a OpenFrontu. Hraje se myší a klávesnicí.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23c8a45a' d='M3 19 L2 7 L8 11.5 L12 4 L16 11.5 L22 7 L21 19 Z'/></svg>">
+<link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-    <!-- HLAVNÍ MENU -->
-    <div id="main-menu" class="menu-screen">
-        <h1>Pixelová Říše</h1>
-        <div class="nickname-container">
-            <label for="player-nickname">Zadej svou přezdívku:</label>
-            <input type="text" id="player-nickname" placeholder="Tvé jméno..." maxlength="15">
-        </div>
-        <button id="start-game-btn">Nová Hra</button>
+<canvas id="ground"></canvas>
+<canvas id="world"></canvas>
+
+<div id="hud" hidden>
+  <div id="resources" class="panel"></div>
+  <div id="middle" class="panel">
+    <div id="season" data-tip="season"><div id="dial"></div><div><b id="season-name"></b><span id="season-next"></span></div></div>
+    <div id="shares"><div id="share-bar"></div><div id="share-text"></div></div>
+  </div>
+  <div id="clock" class="panel"></div>
+  <div id="center"><button id="treasure" class="panel" hidden></button><div id="paused" hidden>Pauza: rozkazy můžeš dávat dál <kbd>mezerník</kbd></div><div id="banner" hidden></div></div>
+  <div id="goals" class="panel"></div>
+  <div id="alerts"></div>
+  <div id="mapbox" class="panel"><canvas id="minimap"></canvas></div>
+  <div id="selection" class="panel"></div>
+  <div id="cards"><div id="queue"></div><div id="buttons"></div></div>
+</div>
+<div id="popup" class="panel" hidden></div>
+<div id="tip" hidden></div>
+
+<div id="start">
+  <div class="box">
+    <p class="small">Pixelová Říše · zkušební verze</p>
+    <h1>Osady, průzkum a zima</h1>
+    <p class="lead">Každá hra má jinou mapu. Zem získáváš zakládáním osad v kraji, který jsi sám objevil. Soupeře nemusíš porazit silou: stačí mu přetrhnout spojení s hradem.</p>
+    <div class="ways" id="ways"></div>
+    <div class="choices">
+      <fieldset id="pick-foes"><legend>Soupeři</legend></fieldset>
+      <fieldset id="pick-level"><legend>Jak dobře hrají</legend></fieldset>
+      <fieldset id="pick-length"><legend>Délka zápasu</legend></fieldset>
+      <label class="seed">Mapa <input id="pick-seed" type="number" min="1" max="99999" placeholder="pokaždé jiná"></label>
     </div>
-
-    <!-- VÝBĚR MÓDU -->
-    <div id="mode-selection" class="menu-screen" style="display:none;">
-        <h1>Vyber si režim</h1>
-        <div class="mode-buttons">
-            <button id="local-mode-btn">Lokální Hra (AI)</button>
-            <button id="online-mode-btn">Online Hra (Lobby)</button>
-        </div>
-        <button class="back-btn" onclick="showScreen('main-menu')">Zpět</button>
-    </div>
-
-    <div id="lobby-screen" class="menu-screen" style="display:none;">
-        <h1>Lobby</h1>
-        <div class="lobby-content">
-            <p id="lobby-player-status">Hráč: <span id="display-nickname">...</span></p>
-            <div id="lobby-players-list">
-                <!-- Zde se budou zobrazovat připojení hráči -->
-                <div class="lobby-player-item current-player"><span class="status-dot online"></span> <span
-                        id="current-player-name">...</span> (Ty)</div>
-            </div>
-            <div class="waiting-animation">
-                <span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>
-            </div>
-            <h3 id="lobby-notice">Čekání na protihráče...</h3>
-
-            <div id="lobby-controls" style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
-                <button id="ready-btn" class="menu-btn ready-btn" onclick="toggleReady()">Ready</button>
-                <button id="start-online-game-btn" onclick="hostStartGame()" style="display: none;">⚔️ Start
-                    hry</button>
-                <button id="copy-lobby-btn" class="menu-btn">🔗 Kopírovat odkaz pro pozvání</button>
-            </div>
-        </div>
-        <button class="back-btn" onclick="showScreen('mode-selection')">Zpět do výběru</button>
-    </div>
-
-    <!-- LOADING SCREEN -->
-    <div id="loading-screen" class="menu-screen"
-        style="display:none; justify-content: center; align-items: center; flex-direction: column;">
-        <h1 style="color: #ffb74d;">Načítám svět...</h1>
-        <div class="waiting-animation">
-            <span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>
-        </div>
-        <p style="color: #ccc; margin-top: 20px;">Generování mapy a budov, prosím čekejte.</p>
-    </div>
-
-    <!-- HERNÍ ROZHRANÍ (skryté) -->
-    <div id="game-ui" style="display:none;">
-        <div class="info-column">
-            <div style="width:100%; margin-bottom: 20px; display:flex; gap:10px; flex-direction:column;">
-                <button id="reset-button"
-                    style="padding:10px; background:#d32f2f; color:white; border:none; border-radius:4px; font-weight:bold; cursor:pointer;">🔄
-                    Restartovat Hru</button>
-                <button onclick="revealMap()"
-                    style="padding:10px; background:#444; color:#ddd; border:1px solid #666; border-radius:4px; cursor:pointer;">🗺️
-                    Odhalit Mapu (Debug)</button>
-            </div>
-            <div class="stats-panel">
-                <h2>STAV ŘÍŠE</h2>
-                <div class="stat"><span>💰 Zlato:</span> <span id="gold-display" class="stat-value">0</span></div>
-                <div class="stat"><span>⛏️ Další důl:</span> <span id="mine-price-display" class="stat-value">100</span>
-                </div>
-                <div class="stat"><span>📈 Příjem/s:</span> <span id="income-display" class="stat-value">0</span>
-                </div>
-                <div class="stat"><span>⚔️ Jednotky:</span> <span id="units-display" class="stat-value">0</span>
-                </div>
-                <div class="stat" title="Kolik vojáků máš doma i na mapě a kolik jich uživí tvoje území. Nad tento počet stojí další voják 75 zlata místo 50.">
-                    <span>🌾 Všech vojáků:</span> <span id="supply-display" class="stat-value">0</span>
-                </div>
-                <div class="stat"><span>🛰️ Expedice:</span> <span id="expeditions-display" class="stat-value">0</span>
-                </div>
-                <div class="buy-group" style="display:flex; gap:5px; margin-top:10px;">
-                    <button class="unit-buy-button" id="buy-unit-1" style="margin-top:0;">+1 (50💰)</button>
-                    <button class="unit-buy-button" id="buy-unit-10" style="margin-top:0;">+10</button>
-                    <button class="unit-buy-button" id="buy-unit-max" style="margin-top:0;">MAX</button>
-                </div>
-                <div class="stat-slider">
-                    <label for="expedition-slider">Velikost expedice:</label>
-                    <input type="range" id="expedition-slider" min="1" max="100" value="5">
-                    <span id="expedition-slider-value">5% (0)</span>
-                </div>
-            </div>
-            <div id="action-panel">
-                <h3>Akční Panel</h3>
-                <p>Klikni na budovu pro info.</p>
-            </div>
-            <div id="expeditions-panel">
-                <h3>AKTIVNÍ EXPEDICE</h3>
-                <div id="expedition-list"></div>
-            </div>
-            <div class="log-container" id="log-container"></div>
-        </div>
-        <div class="game-column">
-            <h1>Pixelová Říše</h1>
-            <div id="game-viewport" tabindex="-1">
-                <canvas id="game-canvas"></canvas>
-                <!-- Body a čas zápasu (v236) -->
-                <div id="match-hud">
-                    <div id="match-clock"></div>
-                    <div id="match-players"></div>
-                </div>
-                <!-- Co dělá krajina (v238) -->
-                <div id="terrain-legend">
-                    <div><i style="background:#1b5e20"></i>Les: kdo v něm stojí, je schovaný a ztrácí o 40 % míň</div>
-                    <div><i style="background:#54707a"></i>Bažina: pomalá chůze a větší ztráty</div>
-                    <div><i style="background:#8a8178"></i>Hory: neprojdeš, hledej průsmyk</div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- VÝSLEDEK ZÁPASU (v236) -->
-    <div id="match-result" style="display:none;">
-        <div class="match-result-box">
-            <h1 id="match-result-title"></h1>
-            <p id="match-result-reason"></p>
-            <table id="match-result-table"></table>
-            <div class="match-result-buttons">
-                <button onclick="window.location.reload()">Nová hra</button>
-                <button onclick="document.getElementById('match-result').style.display='none'">Prohlédnout mapu</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Nyní importujeme main.js jako ES modul s natvrdo přebitým CACHE (v168) -->
-    <script type="module" src="js/main.js?v=240"></script>
-
+    <button id="go" class="main">Hrát</button>
+    <p class="touch">Hraje se myší a klávesnicí, na telefonu to zatím nejde.</p>
+  </div>
+</div>
+<div id="help" hidden><div class="box" id="help-box"></div></div>
+<div id="over" hidden><div class="box" id="over-box"></div></div>
+<div id="loading" hidden>Kreslím mapu…</div>
+<script type="module" src="js/main.js"></script>
 </body>
-
 </html>
