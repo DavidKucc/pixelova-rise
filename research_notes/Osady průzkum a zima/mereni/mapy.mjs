@@ -1,0 +1,16 @@
+// Obrázek mnoha map najednou a jak spravedlivé jsou: node mapy.mjs od do [hráčů] [soubor.png] [sloupců]; MAPY=3,8,20 vybere jen některé
+import fs from 'node:fs'; import zlib from 'node:zlib';
+import { S, setSeed } from '../hra/js/sim/state.js'; import * as M from '../hra/js/sim/map.js'; import { generate } from '../hra/js/sim/generate.js'; import { costsFrom, nodeOf } from '../hra/js/sim/paths.js';
+const [,, from = '1', to = '12', count = '2', file = 'mapy.png', columns = '4'] = process.argv, seeds = process.env.MAPY ? process.env.MAPY.split(',').map(Number) : Array.from({ length: +to - +from + 1 }, (_, k) => +from + k), cols = Math.min(+columns, seeds.length), rows = Math.ceil(seeds.length / cols), N = M.N, step = Number(process.env.KROK || 1), side = Math.floor(N / step) + 6;
+const W = cols * side, H = rows * side, px = Buffer.alloc(W * H * 3, 30), COLORS = [[150, 175, 95], [70, 105, 62], [70, 130, 165], [110, 100, 92], [178, 98, 52], [175, 190, 160]], TEAM = [[47, 125, 225], [216, 65, 47], [141, 79, 211], [229, 154, 28]], KIND = { pasture: [255, 255, 120], quarry: [255, 255, 255], spring: [120, 255, 255] };
+for (const [k, seed] of seeds.entries()) {
+  setSeed(seed); const t0 = Date.now(), g = generate(+count), ms = Date.now() - t0, ox = (k % cols) * side, oy = Math.floor(k / cols) * side;
+  const dot = (x, y, r, c) => { for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const X = ox + Math.round(x / step) + a, Y = oy + Math.round(y / step) + b; if (X >= ox && Y >= oy && X < ox + side - 6 && Y < oy + side - 6 && a * a + b * b <= r * r) c.forEach((v, i) => { px[(Y * W + X) * 3 + i] = v; }); } };
+  for (let y = 0; y < N; y += step) for (let x = 0; x < N; x += step) COLORS[M.terrain[y * N + x]].forEach((v, i) => { px[((oy + y / step | 0) * W + ox + (x / step | 0)) * 3 + i] = v; });
+  for (const f of g.finds) dot(f.x, f.y, 2 / step, [255, 215, 60]); for (const p of g.places) { dot(p.x, p.y, 6 / step, [20, 20, 20]); dot(p.x, p.y, 5 / step, KIND[p.kind]); } g.homes.forEach((h, i) => { dot(h.x, h.y, 9 / step, [255, 255, 255]); dot(h.x, h.y, 7 / step, TEAM[i]); });
+  const share = [0, 0, 0, 0, 0, 0]; for (const t of M.terrain) share[t]++; const ways = g.homes.map(h => costsFrom(h.x, h.y)), way = +count > 1 ? Math.round(ways[0][nodeOf(g.homes[1].x, g.homes[1].y)]) : 0;
+  console.log(seed, g.name.padEnd(16), 'pokus', g.attempt, ms, 'ms', 'známka', g.score.toFixed(2), 'cesta', way, 'země', Math.round(M.openCells / N / N * 100) + ' %', 'les/voda/skála/železo/brod', [1, 2, 3, 4, 5].map(t => (share[t] / N / N * 100).toFixed(1)).join('/'), 'nálezů', g.finds.length);
+}
+const crc = (b) => zlib.crc32(b), chunk = (type, data) => { const head = Buffer.alloc(8), tail = Buffer.alloc(4); head.writeUInt32BE(data.length); head.write(type, 4); tail.writeUInt32BE(crc(Buffer.concat([head.subarray(4), data]))); return Buffer.concat([head, data, tail]); }, ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(W); ihdr.writeUInt32BE(H, 4); ihdr[8] = 8; ihdr[9] = 2;
+const raw = Buffer.alloc((W * 3 + 1) * H); for (let y = 0; y < H; y++) px.copy(raw, y * (W * 3 + 1) + 1, y * W * 3, (y + 1) * W * 3);
+fs.writeFileSync(file, Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))])); console.log(file, W + '×' + H);

@@ -1,0 +1,7 @@
+// Víc nastavení najednou: node serie.mjs zapasu[:hracu[:odMapy]] jmeno:VAR=1;A1=slow:3 jmeno2: ...  (nejvýš 14 procesů, každý hraje 2 zápasy). Výpisy uloží sem jako jmeno.N.txt.
+import { spawn } from 'node:child_process'; import fs from 'node:fs'; import { fileURLToPath } from 'node:url'; import { summary } from './souhrn.mjs';
+const here = f => fileURLToPath(new URL(f, import.meta.url)), [,, amount, ...list] = process.argv, [count, players = '2', from = '33'] = amount.split(':'), jobs = [], names = [];
+for (const item of list) { const [name, vars = ''] = item.split(/:(.*)/s), env = Object.fromEntries(vars.split(';').filter(Boolean).map(v => { const k = v.indexOf('='); return [v.slice(0, k), v.slice(k + 1)]; })); names.push(name); fs.readdirSync('.').filter(f => f.startsWith(name + '.') && /\.\d+\.txt$/.test(f)).forEach(f => fs.unlinkSync(f)); for (let k = 0; k < +count; k += 2) jobs.push({ name, env, a: +from + k, b: Math.min(+from + k + 1, +from + +count - 1) }); }
+const run = ({ name, env, a, b }) => new Promise(done => { const out = fs.openSync(`${name}.${a}.txt`, 'w'), child = spawn(process.execPath, [here('zapasy.mjs'), a, b, players], { env: { ...process.env, ...env }, stdio: ['ignore', out, out] }); child.on('close', () => { fs.closeSync(out); done(); }); });
+await Promise.all(Array.from({ length: Math.min(14, jobs.length) }, async () => { while (jobs.length) await run(jobs.shift()); }));
+for (const n of names) console.log(summary(n));

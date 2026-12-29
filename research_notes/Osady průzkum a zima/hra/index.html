@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixelová Říše: osady, průzkum a zima (zkušební verze)</title>
+<meta name="claude:search" content="Hratelná strategie v reálném čase proti počítači na malované mapě. Mapa je pokaždé jiná. Hráč posílá zvěda, zakládá osady a dává jim obory, drží vzácná místa, bojuje o ohlášený poklad, verbuje kopiníky, lučištníky a jezdce, odřezává soupeřovu zem od hradu, v zimě přechází zamrzlé řeky a dobývá hrady. Zkušební verze hry Pixelová Říše, podobná Northgardu, Settlers a OpenFrontu. Hraje se myší a klávesnicí.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23c8a45a' d='M3 19 L2 7 L8 11.5 L12 4 L16 11.5 L22 7 L21 19 Z'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="ground"></canvas>
+<canvas id="world"></canvas>
+
+<div id="hud" hidden>
+  <div id="resources" class="panel"></div>
+  <div id="middle" class="panel">
+    <div id="season" data-tip="season"><div id="dial"></div><div><b id="season-name"></b><span id="season-next"></span></div></div>
+    <div id="shares"><div id="share-bar"></div><div id="share-text"></div></div>
+  </div>
+  <div id="clock" class="panel"></div>
+  <div id="center"><button id="treasure" class="panel" hidden></button><div id="paused" hidden>Pauza: rozkazy můžeš dávat dál <kbd>mezerník</kbd></div><div id="banner" hidden></div></div>
+  <div id="goals" class="panel"></div>
+  <div id="alerts"></div>
+  <div id="mapbox" class="panel"><canvas id="minimap"></canvas></div>
+  <div id="selection" class="panel"></div>
+  <div id="cards"><div id="queue"></div><div id="buttons"></div></div>
+</div>
+<div id="popup" class="panel" hidden></div>
+<div id="tip" hidden></div>
+
+<div id="start">
+  <div class="box">
+    <p class="small">Pixelová Říše · zkušební verze</p>
+    <h1>Osady, průzkum a zima</h1>
+    <p class="lead">Každá hra má jinou mapu. Zem získáváš zakládáním osad v kraji, který jsi sám objevil. Soupeře nemusíš porazit silou: stačí mu přetrhnout spojení s hradem.</p>
+    <div class="ways" id="ways"></div>
+    <div class="choices">
+      <fieldset id="pick-foes"><legend>Soupeři</legend></fieldset>
+      <fieldset id="pick-level"><legend>Jak dobře hrají</legend></fieldset>
+      <fieldset id="pick-length"><legend>Délka zápasu</legend></fieldset>
+      <label class="seed">Mapa <input id="pick-seed" type="number" min="1" max="99999" placeholder="pokaždé jiná"></label>
+    </div>
+    <button id="go" class="main">Hrát</button>
+    <p class="touch">Hraje se myší a klávesnicí, na telefonu to zatím nejde.</p>
+  </div>
+</div>
+<div id="help" hidden><div class="box" id="help-box"></div></div>
+<div id="over" hidden><div class="box" id="over-box"></div></div>
+<div id="loading" hidden>Kreslím mapu…</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

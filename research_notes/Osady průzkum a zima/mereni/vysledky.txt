@@ -1,0 +1,699 @@
+TŘETÍ VERZE (2026-12-27), stejní hráči na mapách 2001-2126 (rovni) a 3001-3126 (rovnijine)
+rovni: 126 zápasů, výhry 65:61, délka 9/14/14 {"time":86,"land":31,"castle":9}
+   >>> první má na konci o 2.27 ± 2.6 % země víc; slabých míst na hráče 1.08; do minuty po dobytí slabého místa 24× soupeř −6.79 %, dobyvatel +2.9 %; obyčejné osady 510× soupeř −-1.15 %, dobyvatel +4.43 %
+   střet 181s, dotek 245s, plno 485s (125), bojuje se 0.52, ticho 33s, oddílů 8.72
+   země 3/5/8/11 min 17.82/28.59/37.34/42.16, vedoucí vyhraje ve 3.: 66% z 38, 5.: 72% z 74, 8.: 88% z 101, 10.: 90% z 105; vítěz ztrácel nejvíc 2.4 (max 19) %, změn vedení 1.49, zlom 0.38
+   na hráče: založeno 23.11, dobyto 2.37, přidáno 2.07, zpustlo 2.13, hradeb 1.49, nálezů 14.15, padlo oddílů 31.58; naverbováno scout 1.9, bow 9.6, horse 16.0, spear 8.3
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 76% z 83, lom 66% z 86, pramen 70% z 84; víc pokladů než soupeř 78% z 126, pokladů za zápas 2.95
+   obory na hráče: fort 1.49, market 4.65, granary 1.12, barracks 1.22; kořist 162.01 dřeva, v posádce průměrně 0.07 oddílu
+   za zápas: odříznutí 7.58+2.52z, obléhání 26.55+9.02z, dobytí 3.57+1.17z, přepadených osadníků 0.89, přepady 1.79, utopených 1.24; 11.01 s na zápas
+rovnijine: 126 zápasů, výhry 68:58, délka 8.2/14/14 {"time":89,"land":25,"castle":12}
+   >>> první má na konci o 3.38 ± 2.8 % země víc; slabých míst na hráče 1.19; do minuty po dobytí slabého místa 34× soupeř −7.01 %, dobyvatel +3.27 %; obyčejné osady 485× soupeř −-1.22 %, dobyvatel +4.28 %
+   střet 172s, dotek 245s, plno 488s (125), bojuje se 0.52, ticho 35s, oddílů 8.72
+   země 3/5/8/11 min 17.84/28.45/36.92/42.3, vedoucí vyhraje ve 3.: 57% z 30, 5.: 75% z 64, 8.: 81% z 90, 10.: 91% z 88; vítěz ztrácel nejvíc 2.4 (max 13.9) %, změn vedení 1.67, zlom 0.42
+   na hráče: založeno 23.29, dobyto 2.29, přidáno 2.48, zpustlo 2.56, hradeb 1.48, nálezů 14.15, padlo oddílů 32.09; naverbováno scout 2.1, bow 9.6, horse 15.9, spear 8.7
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 67% z 83, lom 65% z 83, pramen 65% z 72; víc pokladů než soupeř 81% z 123, pokladů za zápas 2.92
+   obory na hráče: fort 1.48, market 4.6, granary 1.14, barracks 1.22; kořist 172.46 dřeva, v posádce průměrně 0.07 oddílu
+   za zápas: odříznutí 8.1+2.7z, obléhání 26.71+9.88z, dobytí 3.49+1.09z, přepadených osadníků 1.03, přepady 1.54, utopených 0.91; 11.99 s na zápas
+
+Obě série dohromady: 252 zápasů, výhry 133:119, první má na konci o 2.82 ± 1.93 % země víc. Dobytý hrad rozhodl 21 zápasů.
+Typický rozdíl země ve 3/5/8/11 min a na konci 2.6 / 4.9 / 10.4 / 12.5 / 30.7 %. Kdo má v 8. minutě náskok, vyhraje 162 z 191.
+
+OBTÍŽNOSTI, třetí verze, mapy 2001-2126
+klidnybezny: 126 zápasů, výhry 39:87, délka 8.3/14/14 {"land":30,"castle":22,"time":74}
+   >>> první má na konci o -21.66 ± 3.2 % země víc; slabých míst na hráče 1.17; do minuty po dobytí slabého místa 40× soupeř −9.17 %, dobyvatel +4.29 %; obyčejné osady 294× soupeř −-1.87 %, dobyvatel +4.86 %
+   střet 194s, dotek 255s, plno 458s (126), bojuje se 0.46, ticho 41s, oddílů 9.12
+   země 3/5/8/11 min 17.49/29.65/39.36/44.47, vedoucí vyhraje ve 3.: 71% z 35, 5.: 86% z 71, 8.: 92% z 95, 10.: 92% z 96; vítěz ztrácel nejvíc 2.5 (max 44.4) %, změn vedení 1.41, zlom 0.37
+   na hráče: založeno 24.41, dobyto 1.5, přidáno 2.02, zpustlo 2.11, hradeb 0.61, nálezů 14.29, padlo oddílů 25.42; naverbováno scout 2.0, bow 7.6, horse 14.2, spear 5.9
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 73% z 91, lom 62% z 93, pramen 66% z 94; víc pokladů než soupeř 71% z 126, pokladů za zápas 2.9
+   obory na hráče: fort 0.61, market 2.63, granary 0.52, barracks 0.56; kořist 181.89 dřeva, v posádce průměrně 0.18 oddílu
+   za zápas: odříznutí 8.88+3.07z, obléhání 23.84+7.88z, dobytí 2.37+0.64z, přepadených osadníků 0.71, přepady 1.64, utopených 0.9; 12.56 s na zápas
+beznytvrdy: 126 zápasů, výhry 36:90, délka 8.7/14/14 {"time":85,"castle":12,"land":29}
+   >>> první má na konci o -10.81 ± 2.8 % země víc; slabých míst na hráče 1.05; do minuty po dobytí slabého místa 25× soupeř −4.54 %, dobyvatel +3.16 %; obyčejné osady 474× soupeř −-1.48 %, dobyvatel +4.69 %
+   střet 183s, dotek 250s, plno 471s (124), bojuje se 0.52, ticho 35s, oddílů 8.88
+   země 3/5/8/11 min 17.73/28.85/37.98/42.91, vedoucí vyhraje ve 3.: 68% z 31, 5.: 83% z 75, 8.: 91% z 97, 10.: 95% z 93; vítěz ztrácel nejvíc 2.2 (max 20) %, změn vedení 1.48, zlom 0.34
+   na hráče: založeno 23.19, dobyto 2.23, přidáno 1.88, zpustlo 1.96, hradeb 1.31, nálezů 14.19, padlo oddílů 31.15; naverbováno scout 2.0, bow 9.3, horse 15.7, spear 8.6
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 66% z 86, lom 71% z 78, pramen 68% z 85; víc pokladů než soupeř 75% z 125, pokladů za zápas 2.93
+   obory na hráče: fort 1.31, market 4.65, granary 1.13, barracks 1.21; kořist 166.24 dřeva, v posádce průměrně 0.13 oddílu
+   za zápas: odříznutí 7.33+2.64z, obléhání 25.2+9.23z, dobytí 3.35+1.12z, přepadených osadníků 0.96, přepady 1.67, utopených 1.02; 13.15 s na zápas
+
+ČTYŘI HRÁČI, třetí verze, mapy 2201-2256
+ctyri: 56 zápasů, výhry 16:14:12:14, délka 6.9/14/14 {"land":14,"time":42}
+   >>> první má na konci o -13.4 ± 3 % země víc; slabých míst na hráče 0.52; do minuty po dobytí slabého místa 26× soupeř −3.56 %, dobyvatel +3.18 %; obyčejné osady 587× soupeř −0.54 %, dobyvatel +3.03 %
+   střet 102s, dotek 120s, plno 254s (56), bojuje se 0.72, ticho 20s, oddílů 7.34
+   země 3/5/8/11 min 15.37/21.39/23.77/24.11, vedoucí vyhraje ve 3.: 43% z 7, 5.: 65% z 26, 8.: 73% z 26, 10.: 76% z 29; vítěz ztrácel nejvíc 4 (max 19.3) %, změn vedení 2.16, zlom 0.54
+   na hráče: založeno 13.81, dobyto 2.87, přidáno 1.51, zpustlo 1.59, hradeb 0.98, nálezů 8.21, padlo oddílů 34.99; naverbováno scout 7.1, bow 11.1, spear 8.5, horse 12.2
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 33% z 30, lom 38% z 37, pramen 43% z 40; víc pokladů než soupeř 40% z 35, pokladů za zápas 2.84
+   obory na hráče: fort 0.98, market 3.62, granary 1.23, barracks 1.19; kořist 158.15 dřeva, v posádce průměrně 0.05 oddílu
+   za zápas: odříznutí 17.43+6.71z, obléhání 57.43+21.04z, dobytí 8.05+3.41z, přepadených osadníků 1.71, přepady 3.77, utopených 1.73; 18.52 s na zápas
+
+CO ROZHODUJE, třetí verze, mapy 2301-2384, změněný je vždycky první hráč
+chytry: 84 zápasů, výhry 60:24, délka 9.4/14/14 {"time":46,"land":29,"castle":9}
+   >>> první má na konci o 15.2 ± 3.6 % země víc; slabých míst na hráče 1.04; do minuty po dobytí slabého místa 32× soupeř −6.56 %, dobyvatel +4.56 %; obyčejné osady 358× soupeř −-1.28 %, dobyvatel +4.9 %
+   střet 180s, dotek 245s, plno 457s (84), bojuje se 0.49, ticho 38s, oddílů 8.84
+   země 3/5/8/11 min 17.86/29.65/39.31/44.23, vedoucí vyhraje ve 3.: 60% z 25, 5.: 87% z 38, 8.: 81% z 63, 10.: 90% z 67; vítěz ztrácel nejvíc 2.6 (max 14) %, změn vedení 1.51, zlom 0.41
+   na hráče: založeno 25.15, dobyto 2.7, přidáno 2.38, zpustlo 2.49, hradeb 0.85, nálezů 14.32, padlo oddílů 29.4; naverbováno scout 2.0, bow 9.2, horse 15.4, spear 7.1
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 67% z 61, lom 66% z 53, pramen 53% z 62; víc pokladů než soupeř 73% z 84, pokladů za zápas 2.94
+   obory na hráče: fort 0.85, market 2.74, granary 0.5, barracks 0.62; kořist 170.86 dřeva, v posádce průměrně 0.06 oddílu
+   za zápas: odříznutí 9.1+2.69z, obléhání 26.61+9.38z, dobytí 4.15+1.24z, přepadených osadníků 1.05, přepady 1.56, utopených 0.96; 12.01 s na zápas
+pomalychytry: 84 zápasů, výhry 45:39, délka 7.5/13.9/14 {"time":41,"castle":22,"land":21}
+   >>> první má na konci o 8.63 ± 5.3 % země víc; slabých míst na hráče 1.29; do minuty po dobytí slabého místa 29× soupeř −6.85 %, dobyvatel +4.26 %; obyčejné osady 329× soupeř −-1.84 %, dobyvatel +5.04 %
+   střet 181s, dotek 240s, plno 455s (84), bojuje se 0.48, ticho 40s, oddílů 8.79
+   země 3/5/8/11 min 17.83/29.8/39.87/45.32, vedoucí vyhraje ve 3.: 67% z 30, 5.: 78% z 45, 8.: 88% z 66, 10.: 89% z 61; vítěz ztrácel nejvíc 3 (max 12.3) %, změn vedení 1.55, zlom 0.43
+   na hráče: založeno 24.79, dobyto 2.59, přidáno 2.13, zpustlo 2.18, hradeb 0.65, nálezů 14.22, padlo oddílů 28.52; naverbováno scout 2.0, bow 8.1, horse 14.9, spear 7.4
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 66% z 56, lom 72% z 54, pramen 61% z 44; víc pokladů než soupeř 64% z 83, pokladů za zápas 2.85
+   obory na hráče: fort 0.65, market 2.57, granary 0.53, barracks 0.61; kořist 125.54 dřeva, v posádce průměrně 0.08 oddílu
+   za zápas: odříznutí 9.54+3.17z, obléhání 19.95+6.92z, dobytí 3.74+1.44z, přepadených osadníků 0.86, přepady 1.61, utopených 0.7; 13.07 s na zápas
+pomaly: 84 zápasů, výhry 36:48, délka 7.3/14/14 {"castle":12,"time":53,"land":19}
+   >>> první má na konci o -4 ± 4.1 % země víc; slabých míst na hráče 1.12; do minuty po dobytí slabého místa 27× soupeř −6.82 %, dobyvatel +2.17 %; obyčejné osady 363× soupeř −-1.51 %, dobyvatel +4.69 %
+   střet 181s, dotek 245s, plno 485s (82), bojuje se 0.52, ticho 33s, oddílů 8.71
+   země 3/5/8/11 min 17.8/28.64/37.4/42.78, vedoucí vyhraje ve 3.: 76% z 29, 5.: 77% z 47, 8.: 87% z 68, 10.: 89% z 65; vítěz ztrácel nejvíc 2.2 (max 16.6) %, změn vedení 1.32, zlom 0.37
+   na hráče: založeno 23.13, dobyto 2.65, přidáno 2.4, zpustlo 2.43, hradeb 1.31, nálezů 14.13, padlo oddílů 31.68; naverbováno scout 2.0, bow 9.3, horse 16.0, spear 8.5
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 67% z 57, lom 67% z 51, pramen 73% z 52; víc pokladů než soupeř 71% z 83, pokladů za zápas 2.92
+   obory na hráče: fort 1.31, market 4.63, granary 1.15, barracks 1.23; kořist 158.27 dřeva, v posádce průměrně 0.09 oddílu
+   za zápas: odříznutí 9.14+3.29z, obléhání 25.55+8.81z, dobytí 4.14+1.15z, přepadených osadníků 0.76, přepady 1.73, utopených 1.17; 12.31 s na zápas
+bezretezu: 84 zápasů, výhry 37:47, délka 8.4/14/14 {"time":60,"land":14,"castle":10}
+   >>> první má na konci o 0.77 ± 3.9 % země víc; slabých míst na hráče 1.13; do minuty po dobytí slabého místa 21× soupeř −5.43 %, dobyvatel +4.85 %; obyčejné osady 319× soupeř −-1.53 %, dobyvatel +4.58 %
+   střet 181s, dotek 245s, plno 483s (84), bojuje se 0.53, ticho 32s, oddílů 8.71
+   země 3/5/8/11 min 17.8/28.69/37.35/42.46, vedoucí vyhraje ve 3.: 79% z 29, 5.: 77% z 47, 8.: 82% z 65, 10.: 89% z 62; vítěz ztrácel nejvíc 2.4 (max 19) %, změn vedení 1.33, zlom 0.4
+   na hráče: založeno 23.24, dobyto 2.28, přidáno 2.11, zpustlo 2.21, hradeb 1.24, nálezů 14.18, padlo oddílů 31.99; naverbováno scout 2.0, bow 9.5, horse 16.2, spear 8.5
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 70% z 56, lom 62% z 52, pramen 62% z 61; víc pokladů než soupeř 67% z 83, pokladů za zápas 2.93
+   obory na hráče: fort 1.24, market 4.58, granary 1.14, barracks 1.23; kořist 166.4 dřeva, v posádce průměrně 0.09 oddílu
+   za zápas: odříznutí 8.01+2.88z, obléhání 25.26+9.23z, dobytí 3.3+1.26z, přepadených osadníků 0.75, přepady 1.68, utopených 1.14; 12.68 s na zápas
+jedenutok: 84 zápasů, výhry 31:53, délka 9.3/14/14 {"time":66,"castle":6,"land":12}
+   >>> první má na konci o -4.89 ± 3 % země víc; slabých míst na hráče 1.19; do minuty po dobytí slabého místa 15× soupeř −6.31 %, dobyvatel +2.87 %; obyčejné osady 233× soupeř −-1.84 %, dobyvatel +4.22 %
+   střet 180s, dotek 250s, plno 477s (82), bojuje se 0.53, ticho 33s, oddílů 8.77
+   země 3/5/8/11 min 17.71/28.64/37.57/42.76, vedoucí vyhraje ve 3.: 62% z 26, 5.: 79% z 47, 8.: 86% z 56, 10.: 87% z 62; vítěz ztrácel nejvíc 2.7 (max 13.6) %, změn vedení 1.65, zlom 0.41
+   na hráče: založeno 23.24, dobyto 1.63, přidáno 1.88, zpustlo 1.93, hradeb 1.3, nálezů 14.14, padlo oddílů 33.05; naverbováno scout 2.2, bow 9.8, horse 16.4, spear 8.7
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 61% z 64, lom 62% z 58, pramen 73% z 55; víc pokladů než soupeř 64% z 83, pokladů za zápas 2.93
+   obory na hráče: fort 1.3, market 4.71, granary 1.1, barracks 1.14; kořist 170.22 dřeva, v posádce průměrně 0.1 oddílu
+   za zápas: odříznutí 6.7+2.57z, obléhání 25.35+9.44z, dobytí 2.4+0.86z, přepadených osadníků 0.85, přepady 1.36, utopených 1.24; 16.68 s na zápas
+jendrancuje: 84 zápasů, výhry 23:61, délka 9.3/14/14 {"time":61,"land":21,"castle":2}
+   >>> první má na konci o -12.01 ± 2 % země víc; slabých míst na hráče 1.13; do minuty po dobytí slabého místa 10× soupeř −2.03 %, dobyvatel +5.16 %; obyčejné osady 210× soupeř −-1.19 %, dobyvatel +4.94 %
+   střet 183s, dotek 250s, plno 477s (83), bojuje se 0.52, ticho 33s, oddílů 8.87
+   země 3/5/8/11 min 17.71/28.81/37.59/42.85, vedoucí vyhraje ve 3.: 74% z 27, 5.: 75% z 48, 8.: 86% z 65, 10.: 95% z 63; vítěz ztrácel nejvíc 2.3 (max 8.3) %, změn vedení 1.24, zlom 0.32
+   na hráče: založeno 23.33, dobyto 1.48, přidáno 1.25, zpustlo 1.3, hradeb 1.36, nálezů 14.23, padlo oddílů 32.8; naverbováno scout 2.2, bow 9.8, horse 16.9, spear 8.0
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 76% z 66, lom 72% z 54, pramen 67% z 61; víc pokladů než soupeř 67% z 82, pokladů za zápas 2.96
+   obory na hráče: fort 1.36, market 4.67, granary 1.06, barracks 1.1; kořist 163.83 dřeva, v posádce průměrně 0.15 oddílu
+   za zápas: odříznutí 6.29+1.96z, obléhání 23.32+8.87z, dobytí 2.27+0.68z, přepadených osadníků 0.88, přepady 1.18, utopených 1.12; 15.19 s na zápas
+klid: 84 zápasů, výhry 16:68, délka 8.2/14/14 {"time":64,"land":17,"castle":3}
+   >>> první má na konci o -13.29 ± 2 % země víc; slabých míst na hráče 1.12; do minuty po dobytí slabého místa 8× soupeř −4.54 %, dobyvatel +7.13 %; obyčejné osady 181× soupeř −-1.32 %, dobyvatel +5.49 %
+   střet 183s, dotek 245s, plno 477s (84), bojuje se 0.53, ticho 32s, oddílů 8.92
+   země 3/5/8/11 min 17.71/28.86/37.76/42.97, vedoucí vyhraje ve 3.: 56% z 27, 5.: 82% z 51, 8.: 88% z 72, 10.: 93% z 72; vítěz ztrácel nejvíc 2.1 (max 12.2) %, změn vedení 1.19, zlom 0.29
+   na hráče: založeno 23.25, dobyto 1.21, přidáno 1.3, zpustlo 1.34, hradeb 1.24, nálezů 14.21, padlo oddílů 33.64; naverbováno scout 2.2, bow 9.5, horse 17.4, spear 8.7
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 77% z 64, lom 59% z 56, pramen 80% z 54; víc pokladů než soupeř 46% z 81, pokladů za zápas 2.93
+   obory na hráče: fort 1.24, market 4.69, granary 1.07, barracks 1.11; kořist 77.24 dřeva, v posádce průměrně 0.17 oddílu
+   za zápas: odříznutí 4.69+1.61z, obléhání 14.37+5.15z, dobytí 1.82+0.61z, přepadených osadníků 0.74, přepady 1.68, utopených 1.13; 13.38 s na zápas
+bezmist: 84 zápasů, výhry 37:47, délka 9.7/14/14 {"time":60,"castle":8,"land":16}
+   >>> první má na konci o -3.62 ± 3.4 % země víc; slabých míst na hráče 1.14; do minuty po dobytí slabého místa 22× soupeř −5.01 %, dobyvatel +4.27 %; obyčejné osady 339× soupeř −-1.43 %, dobyvatel +4.4 %
+   střet 180s, dotek 245s, plno 481s (84), bojuje se 0.52, ticho 34s, oddílů 8.67
+   země 3/5/8/11 min 17.71/28.6/37.65/42.92, vedoucí vyhraje ve 3.: 73% z 26, 5.: 79% z 47, 8.: 82% z 62, 10.: 93% z 61; vítěz ztrácel nejvíc 2.9 (max 10.5) %, změn vedení 1.54, zlom 0.39
+   na hráče: založeno 23.36, dobyto 2.35, přidáno 2.04, zpustlo 2.11, hradeb 1.49, nálezů 14.16, padlo oddílů 31.82; naverbováno scout 2.1, bow 9.9, horse 15.3, spear 8.8
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 64% z 53, lom 72% z 47, pramen 65% z 48; víc pokladů než soupeř 67% z 82, pokladů za zápas 2.96
+   obory na hráče: fort 1.49, market 4.58, granary 1.16, barracks 1.22; kořist 172.18 dřeva, v posádce průměrně 0.08 oddílu
+   za zápas: odříznutí 8.12+2.3z, obléhání 27.14+9.43z, dobytí 3.51+1.19z, přepadených osadníků 0.75, přepady 1.57, utopených 1.01; 14.45 s na zápas
+bezpokladu: 84 zápasů, výhry 23:61, délka 8.7/14/14 {"land":17,"time":57,"castle":10}
+   >>> první má na konci o -11.14 ± 3.7 % země víc; slabých míst na hráče 1.12; do minuty po dobytí slabého místa 22× soupeř −5.59 %, dobyvatel +2.1 %; obyčejné osady 344× soupeř −-1.5 %, dobyvatel +4.58 %
+   střet 180s, dotek 245s, plno 488s (82), bojuje se 0.51, ticho 38s, oddílů 8.78
+   země 3/5/8/11 min 17.71/28.69/37.28/42.28, vedoucí vyhraje ve 3.: 62% z 26, 5.: 82% z 49, 8.: 90% z 67, 10.: 91% z 75; vítěz ztrácel nejvíc 2.6 (max 12.4) %, změn vedení 1.27, zlom 0.33
+   na hráče: založeno 23.24, dobyto 2.43, přidáno 2.19, zpustlo 2.27, hradeb 1.58, nálezů 14.15, padlo oddílů 31.33; naverbováno scout 2.0, bow 9.5, horse 15.6, spear 8.6
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 73% z 52, lom 75% z 51, pramen 63% z 59; víc pokladů než soupeř 75% z 81, pokladů za zápas 2.88
+   obory na hráče: fort 1.58, market 4.57, granary 1.17, barracks 1.14; kořist 183.17 dřeva, v posádce průměrně 0.08 oddílu
+   za zápas: odříznutí 8.14+2.52z, obléhání 27.48+10.15z, dobytí 3.77+1.08z, přepadených osadníků 1.01, přepady 1.1, utopených 0.9; 12.05 s na zápas
+bezoboru: 84 zápasů, výhry 43:41, délka 8.8/13.8/14 {"time":41,"land":29,"castle":14}
+   >>> první má na konci o -8.68 ± 4.6 % země víc; slabých míst na hráče 1.19; do minuty po dobytí slabého místa 43× soupeř −7.3 %, dobyvatel +3.64 %; obyčejné osady 371× soupeř −-1.56 %, dobyvatel +4.4 %
+   střet 180s, dotek 245s, plno 458s (84), bojuje se 0.5, ticho 38s, oddílů 8.44
+   země 3/5/8/11 min 17.73/29.24/39.25/44.25, vedoucí vyhraje ve 3.: 69% z 26, 5.: 76% z 41, 8.: 83% z 71, 10.: 86% z 63; vítěz ztrácel nejvíc 2.9 (max 16.7) %, změn vedení 1.63, zlom 0.43
+   na hráče: založeno 25.48, dobyto 2.84, přidáno 2.82, zpustlo 3.01, hradeb 0.85, nálezů 14.26, padlo oddílů 28.71; naverbováno scout 1.8, bow 8.7, horse 14.7, spear 7.3
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 63% z 60, lom 67% z 49, pramen 56% z 39; víc pokladů než soupeř 65% z 79, pokladů za zápas 2.86
+   obory na hráče: fort 0.85, market 2.4, granary 0.57, barracks 0.65; kořist 179.62 dřeva, v posádce průměrně 0.07 oddílu
+   za zápas: odříznutí 9.18+3.39z, obléhání 27.32+9.36z, dobytí 4.26+1.42z, přepadených osadníků 0.93, přepady 1.33, utopených 0.87; 13.82 s na zápas
+
+VYNECHANÝ DRUH VOJSKA, třetí verze, mapy 2301-2384 (bezluku = první neverbuje lučištníky, bezjizdy = jezdce, bezkopi = kopiníky)
+bezluku: 84 zápasů, výhry 35:49, délka 8.9/14/14 {"castle":15,"time":44,"land":25}
+   >>> první má na konci o -10.55 ± 4.4 % země víc; slabých míst na hráče 1.1; do minuty po dobytí slabého místa 26× soupeř −5.58 %, dobyvatel +3.14 %; obyčejné osady 412× soupeř −-1.23 %, dobyvatel +4.53 %
+   střet 174s, dotek 240s, plno 487s (83), bojuje se 0.54, ticho 33s, oddílů 8.63
+   země 3/5/8/11 min 18.87/29.2/37.12/42.13, vedoucí vyhraje ve 3.: 61% z 28, 5.: 68% z 56, 8.: 83% z 69, 10.: 89% z 63; vítěz ztrácel nejvíc 2.8 (max 21) %, změn vedení 1.24, zlom 0.39
+   na hráče: založeno 23.25, dobyto 2.97, přidáno 2.42, zpustlo 2.51, hradeb 1.43, nálezů 14.13, padlo oddílů 30.58; naverbováno scout 1.9, spear 11.1, horse 14.7, bow 6.9
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 74% z 50, lom 71% z 45, pramen 69% z 55; víc pokladů než soupeř 75% z 84, pokladů za zápas 2.88
+   obory na hráče: fort 1.43, market 4.61, granary 1.2, barracks 1.23; kořist 148.33 dřeva, v posádce průměrně 0.09 oddílu
+   za zápas: odříznutí 8.76+2.94z, obléhání 24.96+9.02z, dobytí 4.54+1.4z, přepadených osadníků 0.76, přepady 1.17, utopených 1.02; 12.15 s na zápas
+bezjizdy: 84 zápasů, výhry 51:33, délka 7.5/14/14 {"time":57,"castle":15,"land":12}
+   >>> první má na konci o 11.99 ± 4.2 % země víc; slabých míst na hráče 1.39; do minuty po dobytí slabého místa 32× soupeř −3.34 %, dobyvatel +2.84 %; obyčejné osady 348× soupeř −-1.24 %, dobyvatel +4.6 %
+   střet 182s, dotek 240s, plno 490s (81), bojuje se 0.49, ticho 40s, oddílů 8.83
+   země 3/5/8/11 min 17.47/27.69/36.3/41.91, vedoucí vyhraje ve 3.: 67% z 30, 5.: 66% z 50, 8.: 79% z 63, 10.: 90% z 63; vítěz ztrácel nejvíc 3 (max 29.1) %, změn vedení 1.44, zlom 0.41
+   na hráče: založeno 23.06, dobyto 2.61, přidáno 1.99, zpustlo 2.07, hradeb 1.69, nálezů 14.18, padlo oddílů 30.07; naverbováno scout 2.0, bow 13.4, spear 9.5, horse 9.4
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 80% z 49, lom 60% z 43, pramen 57% z 42; víc pokladů než soupeř 61% z 84, pokladů za zápas 2.95
+   obory na hráče: fort 1.69, market 4.55, granary 1.2, barracks 1.18; kořist 95.77 dřeva, v posádce průměrně 0.08 oddílu
+   za zápas: odříznutí 6.68+2.45z, obléhání 21+7.45z, dobytí 3.89+1.33z, přepadených osadníků 0.77, přepady 2.02, utopených 1.06; 11.75 s na zápas
+bezkopi: 84 zápasů, výhry 32:52, délka 9.9/14/14 {"time":62,"castle":12,"land":10}
+   >>> první má na konci o -7.03 ± 3.9 % země víc; slabých míst na hráče 1.1; do minuty po dobytí slabého místa 15× soupeř −6.81 %, dobyvatel +3.82 %; obyčejné osady 286× soupeř −-1.51 %, dobyvatel +4.49 %
+   střet 182s, dotek 255s, plno 497s (84), bojuje se 0.5, ticho 35s, oddílů 8.81
+   země 3/5/8/11 min 16.65/27.81/36.27/41.33, vedoucí vyhraje ve 3.: 71% z 35, 5.: 89% z 45, 8.: 86% z 64, 10.: 93% z 73; vítěz ztrácel nejvíc 2.2 (max 9.8) %, změn vedení 1.36, zlom 0.35
+   na hráče: založeno 22.55, dobyto 2, přidáno 2.17, zpustlo 2.23, hradeb 1.34, nálezů 14.15, padlo oddílů 32.72; naverbováno scout 2.2, bow 12.1, horse 17.6, spear 4.7
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 68% z 53, lom 69% z 55, pramen 78% z 45; víc pokladů než soupeř 67% z 81, pokladů za zápas 2.96
+   obory na hráče: fort 1.34, market 4.34, granary 1.13, barracks 1.17; kořist 172.05 dřeva, v posádce průměrně 0.06 oddílu
+   za zápas: odříznutí 6.8+2.76z, obléhání 26.96+9.99z, dobytí 3.02+0.98z, přepadených osadníků 1.13, přepady 1.81, utopených 1.01; 9.74 s na zápas
+bez jezdců ještě na mapách 2401-2484
+bezjizdydalsi: 84 zápasů, výhry 42:42, délka 9.1/14/14 {"time":60,"land":14,"castle":10}
+   >>> první má na konci o 1.62 ± 3.8 % země víc; slabých míst na hráče 1.31; do minuty po dobytí slabého místa 30× soupeř −7.77 %, dobyvatel +2.76 %; obyčejné osady 373× soupeř −-1.58 %, dobyvatel +4.09 %
+   střet 181s, dotek 245s, plno 501s (84), bojuje se 0.49, ticho 37s, oddílů 8.83
+   země 3/5/8/11 min 17.42/27.64/35.85/40.91, vedoucí vyhraje ve 3.: 70% z 20, 5.: 71% z 49, 8.: 80% z 66, 10.: 92% z 66; vítěz ztrácel nejvíc 3 (max 24.5) %, změn vedení 1.71, zlom 0.41
+   na hráče: založeno 23.05, dobyto 2.64, přidáno 2.78, zpustlo 2.85, hradeb 1.72, nálezů 14.17, padlo oddílů 30.11; naverbováno scout 1.9, bow 13.4, spear 9.8, horse 9.6
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 63% z 46, lom 74% z 47, pramen 70% z 54; víc pokladů než soupeř 67% z 83, pokladů za zápas 2.96
+   obory na hráče: fort 1.72, market 4.73, granary 1.15, barracks 1.23; kořist 113.01 dřeva, v posádce průměrně 0.07 oddílu
+   za zápas: odříznutí 8.36+2.65z, obléhání 21.51+7.89z, dobytí 3.99+1.3z, přepadených osadníků 0.94, přepady 1.9, utopených 1.02; 9.56 s na zápas
+
+HRADY (node hrady.mjs …), třetí verze
+56 zápasů, 4 hráči, mapy 4101 až 4156
+  konec: poslední hrad 0, země 7, čas 49, nerozhodnuto 0; délka 14.0 min (od 9.6)
+  hrad padl v 18 z 56 zápasů (celkem 20), první v 11.7. minutě, nejdřív v 7.4.; kdo nějaký dobyl, vyhrál 18 z 18; od prvního pádu do konce 0.8 min
+  podle pořadí hráčů: výhry 16:18:11:11, země na konci 23.2:26.9:24.3:23.2 %, dobyl hradů 5:7:5:3, ztratil 8:3:3:6
+  dobytých osad na zápas 12.4, do dvou minut o ně dobyvatel zase přišel v 19 %; náskok 3 % země v 8. minutě vyhrál 22 z 27
+42 zápasů, 2 hráči, mapy 4001 až 4042
+  konec: poslední hrad 3, země 16, čas 23, nerozhodnuto 0; délka 14.0 min (od 9.8)
+  hrad padl v 3 z 42 zápasů (celkem 3), první v 12.2. minutě, nejdřív v 12.2.; kdo nějaký dobyl, vyhrál 3 z 3; od prvního pádu do konce 0.0 min
+  podle pořadí hráčů: výhry 28:14, země na konci 49.8:39.8 %, dobyl hradů 3:0, ztratil 0:3
+  dobytých osad na zápas 5.0, do dvou minut o ně dobyvatel zase přišel v 26 %; náskok 3 % země v 8. minutě vyhrál 33 z 38
+28 zápasů, 2 hráči, mapy 4001 až 4028, bez limitu
+  konec: poslední hrad 27, země 0, čas 0, nerozhodnuto 1; délka 17.1 min (od 11.4)
+  hrad padl v 27 z 28 zápasů (celkem 27), první v 17.0. minutě, nejdřív v 11.4.; kdo nějaký dobyl, vyhrál 27 z 27; od prvního pádu do konce 0.0 min
+  podle pořadí hráčů: výhry 16:11, země na konci 55.1:39.5 %, dobyl hradů 16:11, ztratil 11:16
+  dobytých osad na zápas 8.3, do dvou minut o ně dobyvatel zase přišel v 24 %; náskok 3 % země v 8. minutě vyhrál 18 z 25
+
+ČTYŘI HRÁČI BEZ LIMITU, 28 map, každá čtyřikrát: hráči si postupně vystřídají všechna místa. Dohromady vyhráli podle pořadí 21:20:28:29, nerozhodnuto 14 ze 112.
+hráči na svých místech
+28 zápasů, 4 hráči, mapy 4101 až 4128, bez limitu
+  konec: poslední hrad 26, země 0, čas 0, nerozhodnuto 2; délka 25.0 min (od 15.8)
+  hrad padl v 28 z 28 zápasů (celkem 82), první v 14.8. minutě, nejdřív v 9.2.; kdo nějaký dobyl, vyhrál 26 z 28; od prvního pádu do konce 10.5 min
+  podle pořadí hráčů: výhry 3:10:7:6, země na konci 10.5:36.9:25.1:25.7 %, dobyl hradů 13:27:22:20, ztratil 25:17:20:20
+  dobytých osad na zápas 18.3, do dvou minut o ně dobyvatel zase přišel v 15 %; náskok 3 % země v 8. minutě vyhrál 5 z 13
+otočeno o 1
+28 zápasů, 4 hráči, mapy 4101 až 4128, bez limitu
+  konec: poslední hrad 24, země 0, čas 0, nerozhodnuto 4; délka 25.5 min (od 16.2)
+  hrad padl v 28 z 28 zápasů (celkem 79), první v 15.3. minutě, nejdřív v 5.9.; kdo nějaký dobyl, vyhrál 24 z 28; od prvního pádu do konce 10.1 min
+  podle pořadí hráčů: výhry 6:2:5:11, země na konci 27.7:7.1:21.3:42.4 %, dobyl hradů 21:8:19:31, ztratil 19:26:19:15
+  podle místa na mapě: výhry 11:6:2:5, ztracené hrady 15:19:26:19
+  dobytých osad na zápas 17.4, do dvou minut o ně dobyvatel zase přišel v 15 %; náskok 3 % země v 8. minutě vyhrál 6 z 17
+otočeno o 2
+28 zápasů, 4 hráči, mapy 4101 až 4128, bez limitu
+  konec: poslední hrad 24, země 0, čas 0, nerozhodnuto 4; délka 27.0 min (od 15.8)
+  hrad padl v 28 z 28 zápasů (celkem 78), první v 15.0. minutě, nejdřív v 9.0.; kdo nějaký dobyl, vyhrál 24 z 28; od prvního pádu do konce 10.1 min
+  podle pořadí hráčů: výhry 6:6:7:5, země na konci 23.6:24.8:27.2:22.6 %, dobyl hradů 22:17:21:18, ztratil 21:19:18:20
+  podle místa na mapě: výhry 7:5:6:6, ztracené hrady 18:20:21:19
+  dobytých osad na zápas 17.2, do dvou minut o ně dobyvatel zase přišel v 14 %; náskok 3 % země v 8. minutě vyhrál 7 z 17
+otočeno o 3
+28 zápasů, 4 hráči, mapy 4101 až 4128, bez limitu
+  konec: poslední hrad 24, země 0, čas 0, nerozhodnuto 4; délka 27.1 min (od 16.4)
+  hrad padl v 28 z 28 zápasů (celkem 77), první v 14.4. minutě, nejdřív v 8.0.; kdo nějaký dobyl, vyhrál 24 z 28; od prvního pádu do konce 10.8 min
+  podle pořadí hráčů: výhry 6:2:9:7, země na konci 25.0:9.6:37.3:26.5 %, dobyl hradů 21:11:25:20, ztratil 18:24:16:19
+  podle místa na mapě: výhry 2:9:7:6, ztracené hrady 24:16:19:18
+  dobytých osad na zápas 17.6, do dvou minut o ně dobyvatel zase přišel v 16 %; náskok 3 % země v 8. minutě vyhrál 11 z 21
+
+[exited with code 0]
+
+PŘED OPRAVOU: počítače mířily na první hrad v seznamu, tedy na prvního hráče
+56 zápasů, 4 hráči, mapy 4101 až 4156
+  konec: poslední hrad 0, země 20, čas 36, nerozhodnuto 0; délka 14.0 min (od 7.8)
+  hrad padl v 29 z 56 zápasů (celkem 31), první v 11.7. minutě, nejdřív v 6.1.; kdo nějaký dobyl, vyhrál 29 z 29; od prvního pádu do konce 0.4 min
+  podle pořadí hráčů: výhry 14:20:10:12, země na konci 21.3:29.2:22.6:24.4 %, dobyl hradů 4:14:5:8, ztratil 10:3:9:9
+  dobytých osad na zápas 12.4, do dvou minut o ně dobyvatel zase přišel v 18 %; náskok 3 % země v 8. minutě vyhrál 19 z 27
+
+SLABŠÍ PRVNÍ HRÁČ (Klidný proti třem Běžným, hrady.mjs)
+28 zápasů, 4 hráči, mapy 4101 až 4128
+  konec: poslední hrad 0, země 8, čas 20, nerozhodnuto 0; délka 14.0 min (od 6.5)
+  hrad padl v 17 z 28 zápasů (celkem 21), první v 11.4. minutě, nejdřív v 4.8.; kdo nějaký dobyl, vyhrál 17 z 17; od prvního pádu do konce 0.9 min
+  podle pořadí hráčů: výhry 0:9:5:14, země na konci 14.5:31.9:19.5:31.1 %, dobyl hradů 0:8:3:10, ztratil 10:1:8:2
+  dobytých osad na zápas 6.3, do dvou minut o ně dobyvatel zase přišel v 6 %; náskok 3 % země v 8. minutě vyhrál 10 z 15
+
+VYHLADOVĚNÍ HRADU VŠÍM, CO HRÁČ MÁ, třetí verze (obklicit.mjs)
+20 map od 4001, 2 hráči, vyhladovění
+  od  2. minuty: hrad padl 1 z 20 (za 160 s), vyrazilo 174 mužů, došlo 4× a 52 mužů, hrad hladověl 2×, útočníci rozprášeni 19×, země 12 → 21 %
+  od  3. minuty: hrad padl 1 z 20 (za 141 s), vyrazilo 189 mužů, došlo 4× a 59 mužů, hrad hladověl 3×, útočníci rozprášeni 19×, země 18 → 27 %
+  od  5. minuty: hrad padl 3 z 20 (za 123 s), vyrazilo 130 mužů, došlo 14× a 56 mužů, hrad hladověl 8×, útočníci rozprášeni 17×, země 29 → 36 %
+  od  8. minuty: hrad padl 6 z 20 (za 107 s), vyrazilo 139 mužů, došlo 16× a 77 mužů, hrad hladověl 12×, útočníci rozprášeni 14×, země 38 → 51 %
+  od 11. minuty: hrad padl 11 z 20 (za 94 s), vyrazilo 147 mužů, došlo 10× a 101 mužů, hrad hladověl 13×, útočníci rozprášeni 6×, země 43 → 62 %
+
+MÍSTO HRADU, třetí verze, mapy 1501-1512, každá šestkrát s jinou náhodou
+ 1501 Jezerní kraj     výhry prvního 3 z 6, země navíc -10.8 ± 17.2 %
+ 1502 Hluboký hvozd    výhry prvního 3 z 6, země navíc -5.2 ± 8.7 %
+ 1503 Říční delta      výhry prvního 4 z 6, země navíc 4.7 ± 22.1 %
+ 1504 Hraniční hory    výhry prvního 3 z 6, země navíc -14.9 ± 13.6 %
+ 1505 Hraniční hory    výhry prvního 4 z 6, země navíc 30.7 ± 14.7 %
+ 1506 Pobřeží          výhry prvního 1 z 6, země navíc -33.9 ± 20.0 %
+ 1507 Pobřeží          výhry prvního 4 z 6, země navíc 15.4 ± 7.8 %
+ 1508 Jezerní kraj     výhry prvního 3 z 6, země navíc 14.0 ± 17.4 %
+ 1509 Skalní město     výhry prvního 1 z 6, země navíc -20.9 ± 14.8 %
+ 1510 Velká řeka       výhry prvního 4 z 6, země navíc 3.0 ± 7.3 %
+ 1511 Hraniční hory    výhry prvního 1 z 6, země navíc -15.2 ± 8.3 %
+ 1512 Hraniční hory    výhry prvního 0 z 6, země navíc -20.3 ± 14.0 %
+v 5. minutě: náhoda ±4.9 % země, vliv mapy ±1.8 %
+v 8. minutě: náhoda ±10.0 % země, vliv mapy ±3.7 %
+náhoda v jednom zápase ±35.8 % země, vliv mapy ±11.3 %; na 1 z 12 map vyhrál pokaždé ten samý (čistou náhodou by to bylo 0.4); lepší místo vyhrává 68 %
+
+SOUBOJE, třetí verze (kolik zbude jednomu a druhému)
+spear x spear 0.0 : 0.0  střet v 1.6 s, konec 38.7 s
+spear x bow 0.0 : 6.8  střet v 2.6 s, konec 23.2 s
+spear x horse 18.5 : 0.0  střet v 1.3 s, konec 12.0 s
+bow x spear 6.8 : 0.0  střet v 2.6 s, konec 24.1 s
+bow x bow 0.0 : 0.0  střet v - s, konec 88.6 s
+bow x horse 0.0 : 8.8  střet v 1.7 s, konec 13.0 s
+horse x spear 0.0 : 18.5  střet v 1.3 s, konec 12.6 s
+horse x bow 8.8 : 0.0  střet v 1.7 s, konec 13.3 s
+horse x horse 0.0 : 0.0  střet v 1.1 s, konec 21.3 s
+kopí x kopí v krytu 0.0 : 8.2  střet v 2.2 s, konec 29.8 s
+kopí x kopí v lese 24.0 : 24.0  střet v - s, konec 120.0 s
+jízda x luk v lese 0.0 : 8.6  střet v 1.6 s, konec 14.0 s
+2 kopí x 1 kopí zepředu 40.1 : 0.0  střet v 1.7 s, konec 10.5 s
+2 kopí zepředu x stojící kopí 38.1 : 0.0  střet v 2.4 s, konec 12.1 s
+2 kopí ze dvou stran x stojící kopí 40.6 : 0.0  střet v 2.2 s, konec 10.2 s
+kopí a jízda do zad x stojící 2 kopí 10.8 : 0.0  střet v 1.3 s, konec 24.8 s
+2 kopí x 2 kopí 0.0 : 6.8  střet v 1.6 s, konec 29.0 s
+kopí+luk x 2 kopí 1.1 : 0.0  střet v 1.0 s, konec 41.6 s
+kopí+luk x 2 jízdy 16.7 : 0.0  střet v 0.8 s, konec 20.3 s
+kopí+luk x luk+jízda 15.0 : 0.0  střet v 0.1 s, konec 32.5 s
+
+DOBÝVÁNÍ OSAD A HRADŮ, třetí verze
+tábor: 1× kopiníci                             dobyto za   8 s  padlo  2 z 24  obránců bylo 6
+tábor: 1× lučištníci                           dobyto za  25 s  padlo  2 z 18  obránců bylo 6
+tábor: 1× jezdci                               dobyto za  50 s  padlo  5 z 14  obránců bylo 6
+vesnice: 1× kopiníci                           dobyto za  15 s  padlo  5 z 24  obránců bylo 11
+vesnice: 1× lučištníci                         dobyto za  48 s  padlo  3 z 18  obránců bylo 11
+vesnice: 1× jezdci                             NEDOBYTO        padlo 14 z 14  obránců bylo 11
+městečko: 1× kopiníci                          dobyto za  28 s  padlo 11 z 24  obránců bylo 16
+městečko: 1× lučištníci                        dobyto za  73 s  padlo  5 z 18  obránců bylo 16
+městečko: 1× jezdci                            NEDOBYTO        padlo 14 z 14  obránců bylo 16
+městečko: 2× kopiníci                          dobyto za  12 s  padlo  7 z 48  obránců bylo 16
+městečko: 2× lučištníci                        dobyto za  35 s  padlo  5 z 36  obránců bylo 16
+městečko: 2× jezdci                            NEDOBYTO        padlo 28 z 28  obránců bylo 16
+městečko: lučištníci a kopiníci                dobyto za  18 s  padlo  9 z 42  obránců bylo 16
+pevnost: 2× kopiníci                           NEDOBYTO        padlo 48 z 48  obránců bylo 34
+pevnost: 2× jezdci                             NEDOBYTO        padlo 28 z 28  obránců bylo 34
+pevnost: 2× lučištníci a 1× kopiníci           NEDOBYTO        padlo 60 z 60  obránců bylo 34
+pevnost: 3× kopiníci                           dobyto za  21 s  padlo 34 z 72  obránců bylo 34
+městečko s posádkou 1× kopiníci: 2× kopiníci   NEDOBYTO        padlo 48 z 48  obránců bylo 16
+městečko s posádkou 1× kopiníci: 3× kopiníci   dobyto za  42 s  padlo 38 z 72  obránců bylo 16
+městečko s posádkou 1× kop.: 2× luk a 2× kop.  dobyto za  56 s  padlo 45 z 84  obránců bylo 16
+městečko s posádkou 2× kopiníci: 2× kopiníci   NEDOBYTO        padlo 48 z 48  obránců bylo 16
+městečko s posádkou 2× kopiníci: 3× kopiníci   NEDOBYTO        padlo 72 z 72  obránců bylo 16
+městečko s posádkou 2× kop.: 2× luk a 2× kop.  NEDOBYTO        padlo 68 z 84  obránců bylo 16
+
+HRAD: nejmíň kopiníků, kteří ho vezmou rovnou, a dva oddíly, které ho nechají vyhladovět
+1. rok, 60 obránců: útok 4× kopiníci           dobyto za  23 s  padlo 52 z 96  obránců bylo 60
+1. rok: vyhladovění 2× kopiníci                dobyto za  70 s  padlo 13 z 48  obránců bylo 60
+2. rok, 45 obránců: útok 3× kopiníci           dobyto za  22 s  padlo 42 z 72  obránců bylo 45
+2. rok: vyhladovění 2× kopiníci                dobyto za  55 s  padlo 11 z 48  obránců bylo 45
+3. rok, 30 obránců: útok 3× kopiníci           dobyto za  14 s  padlo 24 z 72  obránců bylo 30
+3. rok: vyhladovění 2× kopiníci                dobyto za  40 s  padlo  9 z 48  obránců bylo 30
+4. rok, 15 obránců: útok 2× kopiníci           dobyto za  11 s  padlo 14 z 48  obránců bylo 15
+4. rok: vyhladovění 2× kopiníci                dobyto za  25 s  padlo  6 z 48  obránců bylo 15
+5. rok, 6 obránců: útok 1× kopiníci            dobyto za  13 s  padlo 13 z 24  obránců bylo 6
+5. rok: vyhladovění 2× kopiníci                dobyto za  16 s  padlo  5 z 48  obránců bylo 6
+2. rok s posádkou 1× kopiníci: útok 5× kopiníci dobyto za  25 s  padlo 61 z 120  obránců bylo 69
+2. rok s posádkou 1× kop.: vyhladovění 2× kop. dobyto za  79 s  padlo 15 z 48  obránců bylo 69
+3. rok s posádkou 1× kopiníci: útok 4× kopiníci dobyto za  24 s  padlo 51 z 96  obránců bylo 54
+3. rok s posádkou 1× kop.: vyhladovění 2× kop. dobyto za  64 s  padlo 13 z 48  obránců bylo 54
+3. rok s posádkou 3× kopiníci: útok 7× kopiníci dobyto za  45 s  padlo 135 z 168  obránců bylo 102
+3. rok s posádkou 3× kop.: vyhladovění 2× kop. dobyto za 112 s  padlo 19 z 48  obránců bylo 102
+4. rok s posádkou 1× kopiníci: útok 3× kopiníci dobyto za  23 s  padlo 40 z 72  obránců bylo 39
+4. rok s posádkou 1× kop.: vyhladovění 2× kop. dobyto za  49 s  padlo 10 z 48  obránců bylo 39
+4. rok s posádkou 3× kopiníci: útok 6× kopiníci dobyto za  40 s  padlo 110 z 144  obránců bylo 87
+4. rok s posádkou 3× kop.: vyhladovění 2× kop. dobyto za  96 s  padlo 17 z 48  obránců bylo 87
+
+
+DRUHÁ VERZE (2026-12-27), stejní hráči na mapách 2001-2126 (rovni) a 3001-3126 (rovnijine)
+rovni: 126 zápasů, výhry 53:73, délka 8.6/14/14 {"time":97,"land":29}
+   >>> první má na konci o -2.89 ± 1.6 % země víc; slabých míst na hráče 1.01; do minuty po dobytí slabého místa 48× soupeř −3.44 %, dobyvatel +2.58 %; obyčejné osady 607× soupeř −-0.92 %, dobyvatel +3.86 %
+   střet 182s, dotek 245s, plno 485s (125), bojuje se 0.52, ticho 31s, oddílů 8.74
+   země 3/5/8/11 min 17.84/28.43/37.03/42.1, vedoucí vyhraje ve 3.: 64% z 39, 5.: 80% z 76, 8.: 89% z 97, 10.: 90% z 104; vítěz ztrácel nejvíc 2.1 (max 13.5) %, změn vedení 1.53, zlom 0.37
+   na hráče: založeno 23.24, dobyto 2.83, přidáno 3.68, zpustlo 3.78, hradeb 1.44, nálezů 14, padlo oddílů 31.48; naverbováno scout 1.6, bow 9.2, horse 16.2, spear 8.3
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 69% z 77, lom 79% z 82, pramen 81% z 84; víc pokladů než soupeř 75% z 126, pokladů za zápas 2.95
+   obory na hráče: fort 1.44, market 4.63, granary 1.2, barracks 1.33; kořist 153.52 dřeva, v posádce průměrně 0.07 oddílu
+   za zápas: odříznutí 8.03+2.83z, obléhání 26.13+9.81z, dobytí 4.34+1.33z, přepadených osadníků 0.99, přepady 2.11, utopených 1.02; 8.69 s na zápas
+rovnijine: 126 zápasů, výhry 62:64, délka 10.2/14/14 {"time":106,"land":20}
+   >>> první má na konci o 0.5 ± 1.5 % země víc; slabých míst na hráče 1.08; do minuty po dobytí slabého místa 34× soupeř −4.76 %, dobyvatel +3.03 %; obyčejné osady 638× soupeř −-1.05 %, dobyvatel +3.8 %
+   střet 173s, dotek 245s, plno 487s (126), bojuje se 0.53, ticho 35s, oddílů 8.82
+   země 3/5/8/11 min 17.8/28.45/37.12/42.12, vedoucí vyhraje ve 3.: 63% z 30, 5.: 77% z 65, 8.: 84% z 87, 10.: 90% z 102; vítěz ztrácel nejvíc 2.5 (max 19.9) %, změn vedení 1.58, zlom 0.38
+   na hráče: založeno 23.61, dobyto 2.97, přidáno 4.12, zpustlo 4.28, hradeb 1.54, nálezů 14.08, padlo oddílů 32.66; naverbováno scout 1.7, bow 9.6, horse 16.7, spear 8.9
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 68% z 84, lom 84% z 69, pramen 74% z 74; víc pokladů než soupeř 79% z 126, pokladů za zápas 2.98
+   obory na hráče: fort 1.54, market 4.77, granary 1.18, barracks 1.29; kořist 167.75 dřeva, v posádce průměrně 0.08 oddílu
+   za zápas: odříznutí 8.25+3.12z, obléhání 27.25+9.87z, dobytí 4.44+1.49z, přepadených osadníků 0.9, přepady 1.57, utopených 0.99; 8.83 s na zápas
+
+Obě série dohromady: 252 zápasů, výhry 115:137, první má na konci o -1.19 ± 1.11 % země víc.
+Typický rozdíl země ve 3/5/8/11 min a na konci 2.7 / 4.9 / 9.8 / 12.9 / 17.6 %. Kdo má v 8. minutě náskok, vyhraje 159 ze 184, v 10. minutě 186 z 206.
+
+OBTÍŽNOSTI, mapy 2001-2126
+klidnybezny: 126 zápasů, výhry 34:92, délka 8.9/14/14 {"time":85,"land":41}
+   >>> první má na konci o -10.95 ± 1.3 % země víc; slabých míst na hráče 1.04; do minuty po dobytí slabého místa 42× soupeř −3.71 %, dobyvatel +4.29 %; obyčejné osady 406× soupeř −-1.6 %, dobyvatel +4.43 %
+   střet 197s, dotek 260s, plno 456s (126), bojuje se 0.45, ticho 45s, oddílů 9.17
+   země 3/5/8/11 min 17.49/29.54/39.29/44.38, vedoucí vyhraje ve 3.: 63% z 38, 5.: 85% z 68, 8.: 86% z 93, 10.: 91% z 100; vítěz ztrácel nejvíc 2.9 (max 14.6) %, změn vedení 1.37, zlom 0.37
+   na hráče: založeno 24.7, dobyto 1.98, přidáno 2.84, zpustlo 2.98, hradeb 0.5, nálezů 14.22, padlo oddílů 26.21; naverbováno scout 1.7, bow 7.6, horse 14.8, spear 6.3
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 71% z 89, lom 70% z 80, pramen 64% z 92; víc pokladů než soupeř 73% z 126, pokladů za zápas 2.93
+   obory na hráče: fort 0.5, market 2.75, granary 0.52, barracks 0.62; kořist 184.85 dřeva, v posádce průměrně 0.18 oddílu
+   za zápas: odříznutí 8.59+2.8z, obléhání 25.05+9.07z, dobytí 3.25+0.71z, přepadených osadníků 1.07, přepady 1.48, utopených 0.85; 7.85 s na zápas
+beznytvrdy: 126 zápasů, výhry 27:99, délka 8.6/14/14 {"time":102,"land":24}
+   >>> první má na konci o -10.49 ± 1.3 % země víc; slabých míst na hráče 0.94; do minuty po dobytí slabého místa 37× soupeř −3.38 %, dobyvatel +2.58 %; obyčejné osady 552× soupeř −-1.29 %, dobyvatel +4.29 %
+   střet 184s, dotek 250s, plno 479s (126), bojuje se 0.52, ticho 36s, oddílů 8.84
+   země 3/5/8/11 min 17.69/28.85/37.58/42.29, vedoucí vyhraje ve 3.: 68% z 34, 5.: 86% z 72, 8.: 90% z 96, 10.: 92% z 96; vítěz ztrácel nejvíc 2.6 (max 14.7) %, změn vedení 1.58, zlom 0.38
+   na hráče: založeno 23.42, dobyto 2.6, přidáno 3.55, zpustlo 3.7, hradeb 1.25, nálezů 14, padlo oddílů 32.04; naverbováno scout 1.7, bow 9.3, horse 16.5, spear 8.9
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 73% z 88, lom 71% z 73, pramen 70% z 81; víc pokladů než soupeř 76% z 123, pokladů za zápas 2.94
+   obory na hráče: fort 1.25, market 4.71, granary 1.15, barracks 1.29; kořist 158.97 dřeva, v posádce průměrně 0.13 oddílu
+   za zápas: odříznutí 8.06+3.15z, obléhání 25.69+9.78z, dobytí 3.86+1.33z, přepadených osadníků 0.98, přepady 1.77, utopených 1.21; 7.7 s na zápas
+
+ČTYŘI HRÁČI, mapy 2201-2256
+ctyri: 56 zápasů, výhry 12:14:14:16, délka 13.9/14/14 {"land":1,"time":55}
+   >>> první má na konci o -9.4 ± 1.6 % země víc; slabých míst na hráče 0.47; do minuty po dobytí slabého místa 30× soupeř −3.3 %, dobyvatel +2.33 %; obyčejné osady 846× soupeř −0.36 %, dobyvatel +2.58 %
+   střet 100s, dotek 120s, plno 255s (56), bojuje se 0.73, ticho 20s, oddílů 7.47
+   země 3/5/8/11 min 15.39/21.55/23.97/24.22, vedoucí vyhraje ve 3.: 0% z 5, 5.: 71% z 21, 8.: 80% z 35, 10.: 92% z 37; vítěz ztrácel nejvíc 3.6 (max 15) %, změn vedení 1.95, zlom 0.47
+   na hráče: založeno 13.94, dobyto 4.2, přidáno 2.36, zpustlo 2.44, hradeb 1.04, nálezů 8.23, padlo oddílů 33.38; naverbováno scout 3.3, bow 11.9, spear 9.4, horse 12.4
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 44% z 43, lom 41% z 37, pramen 46% z 35; víc pokladů než soupeř 41% z 37, pokladů za zápas 2.98
+   obory na hráče: fort 1.04, market 3.8, granary 1.28, barracks 1.25; kořist 185.67 dřeva, v posádce průměrně 0.05 oddílu
+   za zápas: odříznutí 22.84+8.2z, obléhání 71.77+26.71z, dobytí 12.57+4.21z, přepadených osadníků 1.93, přepady 4.63, utopených 1.98; 12.11 s na zápas
+
+CO ROZHODUJE, mapy 2301-2384, změněný je vždycky první hráč
+chytry: 84 zápasů, výhry 65:19, délka 9.4/14/14 {"time":56,"land":28}
+   >>> první má na konci o 12.3 ± 1.7 % země víc; slabých míst na hráče 1.04; do minuty po dobytí slabého místa 30× soupeř −5.01 %, dobyvatel +3.46 %; obyčejné osady 421× soupeř −-1.54 %, dobyvatel +4.46 %
+   střet 185s, dotek 245s, plno 458s (84), bojuje se 0.49, ticho 37s, oddílů 8.81
+   země 3/5/8/11 min 17.89/29.61/39.25/44.3, vedoucí vyhraje ve 3.: 52% z 27, 5.: 68% z 47, 8.: 80% z 59, 10.: 82% z 66; vítěz ztrácel nejvíc 2.9 (max 12.1) %, změn vedení 1.45, zlom 0.42
+   na hráče: založeno 25.46, dobyto 3.18, přidáno 4.3, zpustlo 4.39, hradeb 0.68, nálezů 14.2, padlo oddílů 30.23; naverbováno scout 1.6, bow 8.8, horse 16.1, spear 7.7
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 67% z 55, lom 47% z 49, pramen 70% z 61; víc pokladů než soupeř 77% z 84, pokladů za zápas 2.96
+   obory na hráče: fort 0.68, market 2.81, granary 0.54, barracks 0.67; kořist 177.11 dřeva, v posádce průměrně 0.06 oddílu
+   za zápas: odříznutí 9.27+3.65z, obléhání 26.31+9.36z, dobytí 4.65+1.71z, přepadených osadníků 1.14, přepady 1.5, utopených 1.13; 8.06 s na zápas
+pomalychytry: 84 zápasů, výhry 57:27, délka 9.1/14/14 {"time":63,"land":21}
+   >>> první má na konci o 5.47 ± 1.7 % země víc; slabých míst na hráče 1.04; do minuty po dobytí slabého místa 32× soupeř −4.45 %, dobyvatel +3.22 %; obyčejné osady 410× soupeř −-1.37 %, dobyvatel +4.28 %
+   střet 189s, dotek 240s, plno 458s (84), bojuje se 0.49, ticho 35s, oddílů 8.85
+   země 3/5/8/11 min 17.84/29.67/39.45/44.57, vedoucí vyhraje ve 3.: 61% z 28, 5.: 85% z 41, 8.: 86% z 64, 10.: 83% z 66; vítěz ztrácel nejvíc 3 (max 14.8) %, změn vedení 1.48, zlom 0.39
+   na hráče: založeno 25.08, dobyto 2.99, přidáno 3.68, zpustlo 3.75, hradeb 0.67, nálezů 14.27, padlo oddílů 30.59; naverbováno scout 1.5, bow 9.0, horse 16.2, spear 7.7
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 76% z 58, lom 57% z 54, pramen 72% z 53; víc pokladů než soupeř 67% z 82, pokladů za zápas 2.94
+   obory na hráče: fort 0.67, market 2.61, granary 0.55, barracks 0.68; kořist 143.47 dřeva, v posádce průměrně 0.09 oddílu
+   za zápas: odříznutí 9.18+3.17z, obléhání 23.2+8.73z, dobytí 4.31+1.68z, přepadených osadníků 1.01, přepady 1.62, utopených 0.98; 7.96 s na zápas
+pomaly: 84 zápasů, výhry 32:52, délka 9.3/14/14 {"time":62,"land":22}
+   >>> první má na konci o -5.23 ± 2 % země víc; slabých míst na hráče 0.97; do minuty po dobytí slabého místa 21× soupeř −4.57 %, dobyvatel +3.83 %; obyčejné osady 427× soupeř −-1.04 %, dobyvatel +4.2 %
+   střet 182s, dotek 245s, plno 485s (84), bojuje se 0.52, ticho 33s, oddílů 8.73
+   země 3/5/8/11 min 17.82/28.45/37.27/42.36, vedoucí vyhraje ve 3.: 80% z 30, 5.: 77% z 43, 8.: 88% z 60, 10.: 94% z 72; vítěz ztrácel nejvíc 2.2 (max 15.3) %, změn vedení 1.32, zlom 0.36
+   na hráče: založeno 23.3, dobyto 3.04, přidáno 4.01, zpustlo 4.13, hradeb 1.3, nálezů 14.09, padlo oddílů 32.43; naverbováno scout 1.6, bow 9.3, horse 16.8, spear 8.8
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 72% z 53, lom 61% z 54, pramen 74% z 53; víc pokladů než soupeř 76% z 83, pokladů za zápas 2.96
+   obory na hráče: fort 1.3, market 4.75, granary 1.23, barracks 1.32; kořist 160.6 dřeva, v posádce průměrně 0.09 oddílu
+   za zápas: odříznutí 9.14+3.46z, obléhání 26.87+9.65z, dobytí 4.71+1.36z, přepadených osadníků 0.81, přepady 1.99, utopených 1.08; 7.85 s na zápas
+bezretezu: 84 zápasů, výhry 33:51, délka 9.9/14/14 {"time":68,"land":16}
+   >>> první má na konci o -4.15 ± 1.9 % země víc; slabých míst na hráče 1.05; do minuty po dobytí slabého místa 18× soupeř −7.03 %, dobyvatel +3.39 %; obyčejné osady 404× soupeř −-1.29 %, dobyvatel +4.13 %
+   střet 182s, dotek 245s, plno 486s (84), bojuje se 0.53, ticho 33s, oddílů 8.72
+   země 3/5/8/11 min 17.82/28.59/37.31/42.26, vedoucí vyhraje ve 3.: 73% z 30, 5.: 79% z 42, 8.: 84% z 55, 10.: 88% z 67; vítěz ztrácel nejvíc 2.8 (max 20.5) %, změn vedení 1.5, zlom 0.4
+   na hráče: založeno 23.42, dobyto 2.89, přidáno 3.89, zpustlo 4.05, hradeb 1.37, nálezů 14.07, padlo oddílů 33.07; naverbováno scout 1.6, bow 9.5, horse 16.8, spear 9.2
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 71% z 58, lom 65% z 60, pramen 68% z 50; víc pokladů než soupeř 77% z 84, pokladů za zápas 2.96
+   obory na hráče: fort 1.37, market 4.69, granary 1.21, barracks 1.29; kořist 160.29 dřeva, v posádce průměrně 0.1 oddílu
+   za zápas: odříznutí 8.71+3.5z, obléhání 25.77+10.04z, dobytí 4.31+1.46z, přepadených osadníků 0.87, přepady 1.79, utopených 1.31; 7.99 s na zápas
+jedenutok: 84 zápasů, výhry 38:46, délka 10.5/14/14 {"time":68,"land":16}
+   >>> první má na konci o -3.04 ± 1.8 % země víc; slabých míst na hráče 1.01; do minuty po dobytí slabého místa 20× soupeř −6.15 %, dobyvatel +2.83 %; obyčejné osady 275× soupeř −-1.19 %, dobyvatel +4.07 %
+   střet 183s, dotek 250s, plno 485s (84), bojuje se 0.54, ticho 30s, oddílů 8.72
+   země 3/5/8/11 min 17.75/28.58/37.27/42.38, vedoucí vyhraje ve 3.: 82% z 28, 5.: 85% z 48, 8.: 79% z 58, 10.: 92% z 60; vítěz ztrácel nejvíc 2.1 (max 11.8) %, změn vedení 1.56, zlom 0.36
+   na hráče: založeno 23.51, dobyto 2.01, přidáno 3.85, zpustlo 4.03, hradeb 1.26, nálezů 14.12, padlo oddílů 33.34; naverbováno scout 1.7, bow 9.4, horse 17.3, spear 9.2
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 69% z 58, lom 69% z 51, pramen 65% z 55; víc pokladů než soupeř 62% z 84, pokladů za zápas 2.99
+   obory na hráče: fort 1.26, market 4.74, granary 1.15, barracks 1.16; kořist 164.6 dřeva, v posádce průměrně 0.09 oddílu
+   za zápas: odříznutí 6.81+2.55z, obléhání 25.61+10.07z, dobytí 3.02+0.99z, přepadených osadníků 0.76, přepady 1.74, utopených 1.21; 7.97 s na zápas
+jendrancuje: 84 zápasů, výhry 19:65, délka 9.3/14/14 {"time":66,"land":18}
+   >>> první má na konci o -10.54 ± 1.5 % země víc; slabých míst na hráče 1.09; do minuty po dobytí slabého místa 6× soupeř −6.88 %, dobyvatel +2.68 %; obyčejné osady 215× soupeř −-0.89 %, dobyvatel +4.98 %
+   střet 183s, dotek 250s, plno 483s (84), bojuje se 0.51, ticho 34s, oddílů 8.89
+   země 3/5/8/11 min 17.75/28.56/37.13/42.53, vedoucí vyhraje ve 3.: 76% z 29, 5.: 89% z 45, 8.: 89% z 65, 10.: 94% z 63; vítěz ztrácel nejvíc 1.7 (max 14.6) %, změn vedení 1.2, zlom 0.28
+   na hráče: založeno 23.36, dobyto 1.55, přidáno 2.85, zpustlo 2.93, hradeb 1.23, nálezů 14.07, padlo oddílů 31.73; naverbováno scout 1.7, bow 9.3, horse 16.4, spear 8.7
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 75% z 55, lom 63% z 52, pramen 78% z 55; víc pokladů než soupeř 63% z 82, pokladů za zápas 2.96
+   obory na hráče: fort 1.23, market 4.59, granary 1.07, barracks 1.19; kořist 170.07 dřeva, v posádce průměrně 0.14 oddílu
+   za zápas: odříznutí 5.89+2.31z, obléhání 24.49+9.23z, dobytí 2.37+0.73z, přepadených osadníků 0.98, přepady 1.37, utopených 1.12; 7.94 s na zápas
+klid: 84 zápasů, výhry 15:69, délka 9/14/14 {"time":67,"land":17}
+   >>> první má na konci o -13.53 ± 1.4 % země víc; slabých míst na hráče 1.13; do minuty po dobytí slabého místa 13× soupeř −9.58 %, dobyvatel +4.92 %; obyčejné osady 192× soupeř −-0.87 %, dobyvatel +5.17 %
+   střet 186s, dotek 245s, plno 485s (84), bojuje se 0.52, ticho 35s, oddílů 8.96
+   země 3/5/8/11 min 17.75/28.58/36.99/42.4, vedoucí vyhraje ve 3.: 69% z 29, 5.: 87% z 53, 8.: 90% z 69, 10.: 96% z 68; vítěz ztrácel nejvíc 1.7 (max 9.1) %, změn vedení 1.18, zlom 0.28
+   na hráče: založeno 23.33, dobyto 1.42, přidáno 2.88, zpustlo 2.98, hradeb 1.17, nálezů 14.07, padlo oddílů 33.14; naverbováno scout 1.7, bow 9.4, horse 17.3, spear 8.8
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 79% z 56, lom 68% z 50, pramen 72% z 58; víc pokladů než soupeř 60% z 83, pokladů za zápas 2.98
+   obory na hráče: fort 1.17, market 4.64, granary 1.1, barracks 1.22; kořist 94.39 dřeva, v posádce průměrně 0.15 oddílu
+   za zápas: odříznutí 5.94+2.2z, obléhání 16.48+5.79z, dobytí 2.19+0.64z, přepadených osadníků 0.65, přepady 1.74, utopených 1.2; 7.92 s na zápas
+bezmist: 84 zápasů, výhry 33:51, délka 10.3/14/14 {"time":68,"land":16}
+   >>> první má na konci o -4.4 ± 2 % země víc; slabých míst na hráče 1.17; do minuty po dobytí slabého místa 28× soupeř −5.53 %, dobyvatel +3.71 %; obyčejné osady 403× soupeř −-0.84 %, dobyvatel +3.7 %
+   střet 183s, dotek 245s, plno 481s (84), bojuje se 0.52, ticho 34s, oddílů 8.67
+   země 3/5/8/11 min 17.74/28.37/37.41/42.25, vedoucí vyhraje ve 3.: 68% z 28, 5.: 79% z 47, 8.: 83% z 65, 10.: 92% z 65; vítěz ztrácel nejvíc 2.3 (max 15) %, změn vedení 1.58, zlom 0.37
+   na hráče: založeno 23.54, dobyto 2.93, přidáno 4.09, zpustlo 4.25, hradeb 1.51, nálezů 14.15, padlo oddílů 32.29; naverbováno scout 1.6, bow 9.8, horse 16.1, spear 8.9
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 67% z 55, lom 64% z 53, pramen 74% z 53; víc pokladů než soupeř 74% z 84, pokladů za zápas 2.98
+   obory na hráče: fort 1.51, market 4.62, granary 1.24, barracks 1.23; kořist 170.69 dřeva, v posádce průměrně 0.07 oddílu
+   za zápas: odříznutí 8.88+3.1z, obléhání 28.43+10.06z, dobytí 4.39+1.48z, přepadených osadníků 1.25, přepady 1.64, utopených 0.99; 7.98 s na zápas
+bezpokladu: 84 zápasů, výhry 19:65, délka 9.7/14/14 {"time":61,"land":23}
+   >>> první má na konci o -10.07 ± 1.6 % země víc; slabých míst na hráče 1.12; do minuty po dobytí slabého místa 28× soupeř −5.82 %, dobyvatel +3.58 %; obyčejné osady 417× soupeř −-1.23 %, dobyvatel +4.51 %
+   střet 182s, dotek 250s, plno 483s (83), bojuje se 0.51, ticho 34s, oddílů 8.7
+   země 3/5/8/11 min 17.74/28.57/37.05/42.01, vedoucí vyhraje ve 3.: 75% z 28, 5.: 81% z 48, 8.: 84% z 64, 10.: 92% z 71; vítěz ztrácel nejvíc 2.9 (max 11.5) %, změn vedení 1.39, zlom 0.39
+   na hráče: založeno 23.24, dobyto 2.91, přidáno 3.79, zpustlo 3.89, hradeb 1.61, nálezů 14.05, padlo oddílů 31.61; naverbováno scout 1.7, bow 9.5, horse 16.0, spear 8.3
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 74% z 54, lom 52% z 33, pramen 68% z 53; víc pokladů než soupeř 78% z 83, pokladů za zápas 2.87
+   obory na hráče: fort 1.61, market 4.62, granary 1.23, barracks 1.18; kořist 159.29 dřeva, v posádce průměrně 0.08 oddílu
+   za zápas: odříznutí 8.65+3z, obléhání 27.58+10.37z, dobytí 4.37+1.45z, přepadených osadníků 0.76, přepady 1.5, utopených 1.13; 7.73 s na zápas
+bezoboru: 84 zápasů, výhry 39:45, délka 9.5/14/14 {"land":18,"time":66}
+   >>> první má na konci o -2.2 ± 1.8 % země víc; slabých míst na hráče 1.02; do minuty po dobytí slabého místa 26× soupeř −5.59 %, dobyvatel +2.73 %; obyčejné osady 412× soupeř −-1.21 %, dobyvatel +4.33 %
+   střet 183s, dotek 245s, plno 461s (84), bojuje se 0.51, ticho 35s, oddílů 8.46
+   země 3/5/8/11 min 17.76/29.16/38.9/44.58, vedoucí vyhraje ve 3.: 71% z 28, 5.: 69% z 45, 8.: 83% z 63, 10.: 92% z 65; vítěz ztrácel nejvíc 3.5 (max 18) %, změn vedení 1.57, zlom 0.41
+   na hráče: založeno 25.97, dobyto 3.07, přidáno 3.64, zpustlo 3.79, hradeb 0.88, nálezů 14.26, padlo oddílů 31.27; naverbováno scout 1.6, bow 9.3, horse 16.1, spear 8.0
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 65% z 55, lom 63% z 51, pramen 65% z 54; víc pokladů než soupeř 71% z 82, pokladů za zápas 2.95
+   obory na hráče: fort 0.88, market 2.6, granary 0.52, barracks 0.64; kořist 189.82 dřeva, v posádce průměrně 0.07 oddílu
+   za zápas: odříznutí 9.3+3.67z, obléhání 28.82+10.85z, dobytí 4.54+1.6z, přepadených osadníků 1.26, přepady 1.67, utopených 1.07; 8.05 s na zápas
+
+VYNECHANÝ DRUH VOJSKA, mapy 2301-2384 (luk50 = první neverbuje lučištníky, jizda50 = jezdce, kopi50 = kopiníky)
+luk50: 84 zápasů, výhry 36:48, délka 9.4/14/14 {"land":27,"time":57}
+   >>> první má na konci o -4.86 ± 2.2 % země víc; slabých míst na hráče 1.03; do minuty po dobytí slabého místa 21× soupeř −4.24 %, dobyvatel +3.51 %; obyčejné osady 482× soupeř −-0.84 %, dobyvatel +4.26 %
+   střet 179s, dotek 240s, plno 491s (84), bojuje se 0.55, ticho 32s, oddílů 8.71
+   země 3/5/8/11 min 18.85/29.14/37.1/42.16, vedoucí vyhraje ve 3.: 65% z 26, 5.: 75% z 52, 8.: 82% z 74, 10.: 90% z 73; vítěz ztrácel nejvíc 3 (max 15.1) %, změn vedení 1.26, zlom 0.39
+   na hráče: založeno 23.67, dobyto 3.36, přidáno 3.87, zpustlo 3.96, hradeb 1.33, nálezů 14.12, padlo oddílů 31.51; naverbováno scout 1.5, spear 12.1, horse 15.4, bow 6.8
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 58% z 52, lom 71% z 48, pramen 79% z 52; víc pokladů než soupeř 75% z 84, pokladů za zápas 2.98
+   obory na hráče: fort 1.33, market 4.82, granary 1.29, barracks 1.36; kořist 158.33 dřeva, v posádce průměrně 0.09 oddílu
+   za zápas: odříznutí 8.55+3.29z, obléhání 26.87+9.33z, dobytí 4.94+1.79z, přepadených osadníků 0.95, přepady 1.86, utopených 1.46; 8.68 s na zápas
+jizda50: 84 zápasů, výhry 46:38, délka 8.9/14/14 {"time":67,"land":17}
+   >>> první má na konci o 0.64 ± 1.9 % země víc; slabých míst na hráče 1.13; do minuty po dobytí slabého místa 17× soupeř −4.69 %, dobyvatel +3.19 %; obyčejné osady 452× soupeř −-1.16 %, dobyvatel +4.22 %
+   střet 184s, dotek 245s, plno 503s (84), bojuje se 0.49, ticho 36s, oddílů 8.9
+   země 3/5/8/11 min 17.51/27.58/35.79/41.46, vedoucí vyhraje ve 3.: 58% z 31, 5.: 67% z 49, 8.: 74% z 65, 10.: 86% z 66; vítěz ztrácel nejvíc 3.3 (max 14.4) %, změn vedení 1.65, zlom 0.45
+   na hráče: založeno 23.23, dobyto 3.08, přidáno 3.65, zpustlo 3.73, hradeb 1.58, nálezů 14.05, padlo oddílů 30.6; naverbováno scout 1.7, bow 13.5, spear 10.1, horse 9.6
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 70% z 50, lom 77% z 43, pramen 67% z 49; víc pokladů než soupeř 76% z 84, pokladů za zápas 2.99
+   obory na hráče: fort 1.58, market 4.73, granary 1.21, barracks 1.28; kořist 96.3 dřeva, v posádce průměrně 0.08 oddílu
+   za zápas: odříznutí 6.67+2.54z, obléhání 21.71+8.42z, dobytí 4.69+1.48z, přepadených osadníků 0.55, přepady 1.98, utopených 1.23; 8.86 s na zápas
+kopi50: 84 zápasů, výhry 31:53, délka 10.6/14/14 {"time":63,"land":21}
+   >>> první má na konci o -4.77 ± 2 % země víc; slabých míst na hráče 0.94; do minuty po dobytí slabého místa 19× soupeř −2.91 %, dobyvatel +2.93 %; obyčejné osady 361× soupeř −-1.35 %, dobyvatel +4.14 %
+   střet 186s, dotek 245s, plno 502s (83), bojuje se 0.5, ticho 34s, oddílů 8.87
+   země 3/5/8/11 min 16.68/27.55/36.09/41, vedoucí vyhraje ve 3.: 83% z 36, 5.: 89% z 44, 8.: 91% z 54, 10.: 94% z 62; vítěz ztrácel nejvíc 2.2 (max 29.8) %, změn vedení 1.51, zlom 0.4
+   na hráče: založeno 22.68, dobyto 2.45, přidáno 3.8, zpustlo 3.9, hradeb 1.19, nálezů 13.95, padlo oddílů 31.7; naverbováno scout 1.6, bow 11.9, horse 17.5, spear 4.8
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 80% z 51, lom 76% z 45, pramen 63% z 46; víc pokladů než soupeř 64% z 84, pokladů za zápas 2.99
+   obory na hráče: fort 1.19, market 4.4, granary 1.15, barracks 1.24; kořist 175.74 dřeva, v posádce průměrně 0.06 oddílu
+   za zápas: odříznutí 7.64+2.76z, obléhání 27.96+10.57z, dobytí 3.76+1.14z, přepadených osadníků 0.96, přepady 1.94, utopených 1.29; 8.49 s na zápas
+
+MENŠÍ POKLAD (30 lidí místo 45 a ostatní stejným dílem), jen na zkoušku
+bezpokladu30: 84 zápasů, výhry 31:53, délka 9.8/14/14 {"land":15,"time":69}
+   >>> první má na konci o -8.36 ± 1.9 % země víc; slabých míst na hráče 1.11; do minuty po dobytí slabého místa 28× soupeř −5.02 %, dobyvatel +3.41 %; obyčejné osady 448× soupeř −-1.23 %, dobyvatel +3.92 %
+   střet 182s, dotek 245s, plno 487s (83), bojuje se 0.51, ticho 35s, oddílů 8.59
+   země 3/5/8/11 min 17.74/28.38/36.56/41.63, vedoucí vyhraje ve 3.: 75% z 28, 5.: 88% z 49, 8.: 93% z 68, 10.: 95% z 77; vítěz ztrácel nejvíc 2.1 (max 13.3) %, změn vedení 1.19, zlom 0.29
+   na hráče: založeno 23.06, dobyto 3.23, přidáno 4.33, zpustlo 4.41, hradeb 1.66, nálezů 14.1, padlo oddílů 31.9; naverbováno scout 1.6, bow 9.5, horse 16.0, spear 8.5
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 71% z 51, lom 68% z 44, pramen 77% z 48; víc pokladů než soupeř 63% z 83, pokladů za zápas 2.89
+   obory na hráče: fort 1.66, market 4.71, granary 1.23, barracks 1.26; kořist 151.96 dřeva, v posádce průměrně 0.08 oddílu
+   za zápas: odříznutí 8.49+3.58z, obléhání 27.2+10.32z, dobytí 4.81+1.64z, přepadených osadníků 0.99, přepady 1.49, utopených 1.13; 8.78 s na zápas
+rovni30: 126 zápasů, výhry 54:72, délka 9.8/14/14 {"time":96,"land":30}
+   >>> první má na konci o -3.26 ± 1.6 % země víc; slabých míst na hráče 1; do minuty po dobytí slabého místa 37× soupeř −5.07 %, dobyvatel +2.06 %; obyčejné osady 629× soupeř −-1.11 %, dobyvatel +3.86 %
+   střet 182s, dotek 250s, plno 491s (125), bojuje se 0.52, ticho 32s, oddílů 8.62
+   země 3/5/8/11 min 17.84/28.33/36.68/41.72, vedoucí vyhraje ve 3.: 72% z 39, 5.: 83% z 70, 8.: 88% z 95, 10.: 88% z 109; vítěz ztrácel nejvíc 2.3 (max 18.5) %, změn vedení 1.62, zlom 0.38
+   na hráče: založeno 23.06, dobyto 3.02, přidáno 3.98, zpustlo 4.06, hradeb 1.34, nálezů 14.03, padlo oddílů 31.25; naverbováno scout 1.6, bow 9.3, horse 15.9, spear 8.4
+   místa (kdo ho držel nejdéle, vyhrál): pastviny 76% z 75, lom 77% z 87, pramen 76% z 79; víc pokladů než soupeř 72% z 126, pokladů za zápas 2.96
+   obory na hráče: fort 1.34, market 4.67, granary 1.21, barracks 1.3; kořist 161 dřeva, v posádce průměrně 0.07 oddílu
+   za zápas: odříznutí 7.84+2.9z, obléhání 25.82+9.59z, dobytí 4.53+1.52z, přepadených osadníků 1.05, přepady 1.88, utopených 0.94; 8.56 s na zápas
+
+MÍSTO HRADU, mapy 1501-1512, každá šestkrát s jinou náhodou
+1501 Jezerní kraj     výhry prvního 1 z 6, země navíc -7.7 ± 3.5 %
+ 1502 Hluboký hvozd    výhry prvního 4 z 6, země navíc -0.4 ± 8.5 %
+ 1503 Říční delta      výhry prvního 1 z 6, země navíc -5.7 ± 3.9 %
+ 1504 Hraniční hory    výhry prvního 1 z 6, země navíc -13.1 ± 6.9 %
+ 1505 Hraniční hory    výhry prvního 6 z 6, země navíc 18.2 ± 5.2 %
+ 1506 Pobřeží          výhry prvního 1 z 6, země navíc -7.6 ± 8.1 %
+ 1507 Pobřeží          výhry prvního 5 z 6, země navíc 14.7 ± 6.9 %
+ 1508 Jezerní kraj     výhry prvního 5 z 6, země navíc 10.5 ± 10.2 %
+ 1509 Skalní město     výhry prvního 3 z 6, země navíc 4.3 ± 4.8 %
+ 1510 Velká řeka       výhry prvního 3 z 6, země navíc 1.1 ± 7.7 %
+ 1511 Hraniční hory    výhry prvního 3 z 6, země navíc -9.0 ± 7.8 %
+ 1512 Hraniční hory    výhry prvního 3 z 6, země navíc -0.9 ± 5.2 %
+v 5. minutě: náhoda ±4.5 % země, vliv mapy ±2.9 %
+v 8. minutě: náhoda ±8.9 % země, vliv mapy ±3.9 %
+náhoda v jednom zápase ±16.8 % země, vliv mapy ±7.2 %; na 1 z 12 map vyhrál pokaždé ten samý (čistou náhodou by to bylo 0.4); lepší místo vyhrává 72 %
+
+SOUBOJE (kolik zbude jednomu a druhému)
+spear x spear 0.0 : 0.0  střet v 1.6 s, konec 38.7 s
+spear x bow 0.0 : 6.8  střet v 2.6 s, konec 23.2 s
+spear x horse 18.5 : 0.0  střet v 1.3 s, konec 12.0 s
+bow x spear 6.8 : 0.0  střet v 2.6 s, konec 24.1 s
+bow x bow 0.0 : 0.0  střet v - s, konec 88.6 s
+bow x horse 0.0 : 8.8  střet v 1.7 s, konec 13.0 s
+horse x spear 0.0 : 18.5  střet v 1.3 s, konec 12.6 s
+horse x bow 8.8 : 0.0  střet v 1.7 s, konec 13.3 s
+horse x horse 0.0 : 0.0  střet v 1.1 s, konec 21.3 s
+kopí x kopí v krytu 0.0 : 8.2  střet v 2.2 s, konec 29.8 s
+kopí x kopí v lese 24.0 : 24.0  střet v - s, konec 120.0 s
+jízda x luk v lese 0.0 : 8.6  střet v 1.6 s, konec 14.0 s
+2 kopí x 1 kopí zepředu 40.1 : 0.0  střet v 1.7 s, konec 10.5 s
+2 kopí zepředu x stojící kopí 38.1 : 0.0  střet v 2.4 s, konec 12.1 s
+2 kopí ze dvou stran x stojící kopí 40.6 : 0.0  střet v 2.2 s, konec 10.2 s
+kopí a jízda do zad x stojící 2 kopí 10.8 : 0.0  střet v 1.3 s, konec 24.8 s
+2 kopí x 2 kopí 0.0 : 6.8  střet v 1.6 s, konec 29.0 s
+kopí+luk x 2 kopí 1.1 : 0.0  střet v 1.0 s, konec 41.6 s
+kopí+luk x 2 jízdy 16.7 : 0.0  střet v 0.8 s, konec 20.3 s
+kopí+luk x luk+jízda 15.0 : 0.0  střet v 0.1 s, konec 32.5 s
+
+DOBÝVÁNÍ OSAD
+tábor: 1× kopiníci                             dobyto za   8 s  padlo  2 z 24  obránců bylo 6
+tábor: 1× lučištníci                           dobyto za  25 s  padlo  2 z 18  obránců bylo 6
+tábor: 1× jezdci                               dobyto za  50 s  padlo  5 z 14  obránců bylo 6
+vesnice: 1× kopiníci                           dobyto za  15 s  padlo  5 z 24  obránců bylo 11
+vesnice: 1× lučištníci                         dobyto za  48 s  padlo  3 z 18  obránců bylo 11
+vesnice: 1× jezdci                             NEDOBYTO        padlo 14 z 14  obránců bylo 11
+městečko: 1× kopiníci                          dobyto za  28 s  padlo 11 z 24  obránců bylo 16
+městečko: 1× lučištníci                        dobyto za  73 s  padlo  5 z 18  obránců bylo 16
+městečko: 1× jezdci                            NEDOBYTO        padlo 14 z 14  obránců bylo 16
+městečko: 2× kopiníci                          dobyto za  12 s  padlo  7 z 48  obránců bylo 16
+městečko: 2× lučištníci                        dobyto za  35 s  padlo  5 z 36  obránců bylo 16
+městečko: 2× jezdci                            NEDOBYTO        padlo 28 z 28  obránců bylo 16
+městečko: lučištníci a kopiníci                dobyto za  18 s  padlo  9 z 42  obránců bylo 16
+pevnost: 2× kopiníci                           NEDOBYTO        padlo 48 z 48  obránců bylo 34
+pevnost: 2× jezdci                             NEDOBYTO        padlo 28 z 28  obránců bylo 34
+pevnost: 2× lučištníci a 1× kopiníci           NEDOBYTO        padlo 60 z 60  obránců bylo 34
+pevnost: 3× kopiníci                           dobyto za  21 s  padlo 34 z 72  obránců bylo 34
+městečko s posádkou 1× kopiníci: 2× kopiníci   NEDOBYTO        padlo 48 z 48  obránců bylo 16
+městečko s posádkou 1× kopiníci: 3× kopiníci   dobyto za  42 s  padlo 38 z 72  obránců bylo 16
+městečko s posádkou 1× kop.: 2× luk a 2× kop.  dobyto za  56 s  padlo 45 z 84  obránců bylo 16
+městečko s posádkou 2× kopiníci: 2× kopiníci   NEDOBYTO        padlo 48 z 48  obránců bylo 16
+městečko s posádkou 2× kopiníci: 3× kopiníci   NEDOBYTO        padlo 72 z 72  obránců bylo 16
+městečko s posádkou 2× kop.: 2× luk a 2× kop.  NEDOBYTO        padlo 68 z 84  obránců bylo 16
+
+PLYNULOST, mapa 41, čtyři hráči, 8. minuta, okno 1920x1080
+celá mapa 134 snímků/s, běžný pohled 135, detail 136, nejdelší snímek 18 ms; do hry 1,9 s od otevření stránky
+
+CO SE ZKOUŠELO PROTI NABALOVÁNÍ NÁSKOKU, 84 zápasů stejných hráčů, typický rozdíl země v 5. min / 8. min / na konci (chyba zhruba desetina čísla)
+původní příjmy ze země                      5.9 / 10.5 / 20.2
+víc surovin od hradu, míň ze země           4.3 /  7.6 / 15.8   použito
+totéž na jiných mapách                      5.6 / 10.0 / 18.0
+hrady aspoň na 0.78 strany mapy od sebe     4.4 /  8.4 / 14.4   použito
+hrady aspoň na 0.66 strany mapy od sebe     5.4 /  9.6 / 17.9
+větší ztráty na cizí zemi                   6.0 / 10.0 / 17.7
+dražší jídlo pro vojsko                     5.8 /  9.8 / 17.8
+pomalejší doplňování                        5.7 / 10.3 / 20.5
+levnější první a dražší další osady         5.4 / 10.8 / 22.0
+ještě rovnoměrnější příjmy                  4.7 /  8.0 / 18.0
+slabší domobrana                            6.0 / 15.2 / 26.8
+bez oborů, vzácných míst a pokladu          6.1 / 10.8 / 20.7
+
+
+==== PRVNÍ VERZE (2026-12-26), malá souměrná mapa, pro srovnání ====
+
+KONEČNÁ VERZE, mapy 1001-1042, 2001-2042 a 3001-3042 dohromady
+oba: 126 zápasů, výhry 64:62, délka 9.7/14/14 {"time":101,"land":25}
+   >>> první má na konci o 0.39 ± 1.5 % země víc; slabých míst na hráče 1.92; do minuty po dobytí slabého místa 98× soupeř −5.03 %, dobyvatel +2.58 %; obyčejné osady 1131× soupeř −-1.3 %, dobyvatel +3.52 %
+   střet 159s, dotek 275s, plno 510s (125), bojuje se 0.39, ticho 58s, oddílů 6.83
+   země 3/5/8/11 min 15.8/24.45/34.6/41.43, vedoucí vyhraje ve 3.: 53% z 30, 5.: 58% z 50, 8.: 70% z 83, 10.: 74% z 97; vítěz ztrácel nejvíc 4.3 (max 36.9) %, změn vedení 2.67, zlom 0.56
+   na hráče: založeno 24.38, dobyto 5.52, přidáno 7.85, zpustlo 8.24, hradeb 2.58, nálezů 10.21, padlo oddílů 23.62; naverbováno scout 2.2, bow 7.0, horse 11.1, spear 5.2
+   za zápas: odříznutí 14.48+6.51z, obléhání 18.73+8.35z, dobytí 8.07+2.98z, přepadených osadníků 1.37, přepady 1.27, utopených 1.3; 4.84 s na zápas
+chytry: 126 zápasů, výhry 98:28, délka 8.8/14/14 {"land":33,"time":93}
+   >>> první má na konci o 12.52 ± 1.5 % země víc; slabých míst na hráče 1.89; do minuty po dobytí slabého místa 82× soupeř −5.44 %, dobyvatel +4.92 %; obyčejné osady 935× soupeř −-1.18 %, dobyvatel +3.74 %
+   střet 157s, dotek 285s, plno 500s (125), bojuje se 0.4, ticho 57s, oddílů 6.9
+   země 3/5/8/11 min 15.83/24.83/35.4/42.52, vedoucí vyhraje ve 3.: 55% z 29, 5.: 61% z 57, 8.: 73% z 77, 10.: 79% z 92; vítěz ztrácel nejvíc 3.7 (max 45.2) %, změn vedení 2.28, zlom 0.52
+   na hráče: založeno 24.11, dobyto 4.71, přidáno 6.51, zpustlo 6.91, hradeb 1.13, nálezů 10.21, padlo oddílů 23.7; naverbováno scout 2.3, bow 6.5, horse 11.2, spear 5.5
+   za zápas: odříznutí 12.91+5.21z, obléhání 16.03+7.18z, dobytí 6.79+2.62z, přepadených osadníků 1.17, přepady 0.98, utopených 1.35; 4.64 s na zápas
+chytrypomaly: 126 zápasů, výhry 79:47, délka 11.4/14/14 {"time":110,"land":16}
+   >>> první má na konci o 5.02 ± 1.3 % země víc; slabých míst na hráče 2.04; do minuty po dobytí slabého místa 78× soupeř −4.36 %, dobyvatel +4.16 %; obyčejné osady 846× soupeř −-1.38 %, dobyvatel +3.62 %
+   střet 150s, dotek 265s, plno 499s (126), bojuje se 0.38, ticho 63s, oddílů 7.07
+   země 3/5/8/11 min 15.95/25.11/36.03/42.54, vedoucí vyhraje ve 3.: 61% z 31, 5.: 63% z 57, 8.: 75% z 79, 10.: 78% z 89; vítěz ztrácel nejvíc 3.4 (max 20.8) %, změn vedení 2.25, zlom 0.52
+   na hráče: založeno 23.9, dobyto 4.21, přidáno 6.04, zpustlo 6.45, hradeb 1.08, nálezů 10.28, padlo oddílů 24.1; naverbováno scout 2.3, bow 6.9, horse 11.4, spear 5.6
+   za zápas: odříznutí 12.38+4.93z, obléhání 15.58+7.3z, dobytí 5.96+2.47z, přepadených osadníků 1.06, přepady 1.13, utopených 1.43; 4.8 s na zápas
+pomaly: 126 zápasů, výhry 45:81, délka 9.3/14/14 {"time":91,"land":35}
+   >>> první má na konci o -5.52 ± 1.6 % země víc; slabých míst na hráče 1.93; do minuty po dobytí slabého místa 98× soupeř −5.39 %, dobyvatel +3.53 %; obyčejné osady 1069× soupeř −-1.39 %, dobyvatel +3.81 %
+   střet 150s, dotek 275s, plno 519s (125), bojuje se 0.4, ticho 59s, oddílů 6.91
+   země 3/5/8/11 min 15.86/24.7/34.44/40.96, vedoucí vyhraje ve 3.: 63% z 16, 5.: 67% z 61, 8.: 78% z 85, 10.: 86% z 96; vítěz ztrácel nejvíc 3.4 (max 43) %, změn vedení 2.11, zlom 0.47
+   na hráče: založeno 24.05, dobyto 5.38, přidáno 8.48, zpustlo 8.92, hradeb 2.24, nálezů 10.19, padlo oddílů 23.43; naverbováno scout 2.2, bow 7.0, horse 11.0, spear 5.2
+   za zápas: odříznutí 13.51+5.7z, obléhání 17.87+7.9z, dobytí 7.61+3.15z, přepadených osadníků 1.22, přepady 1.15, utopených 1.39; 5.6 s na zápas
+pomalybez: 126 zápasů, výhry 37:89, délka 8.8/14/14 {"time":106,"land":20}
+   >>> první má na konci o -7.96 ± 1.3 % země víc; slabých míst na hráče 1.98; do minuty po dobytí slabého místa 90× soupeř −4.73 %, dobyvatel +2.96 %; obyčejné osady 865× soupeř −-1.62 %, dobyvatel +3.7 %
+   střet 150s, dotek 275s, plno 507s (125), bojuje se 0.39, ticho 63s, oddílů 6.92
+   země 3/5/8/11 min 15.85/24.8/34.97/41.81, vedoucí vyhraje ve 3.: 63% z 16, 5.: 72% z 60, 8.: 84% z 80, 10.: 88% z 91; vítěz ztrácel nejvíc 3.4 (max 26.9) %, změn vedení 2.26, zlom 0.45
+   na hráče: založeno 24.12, dobyto 4.32, přidáno 7.52, zpustlo 7.89, hradeb 2.19, nálezů 10.23, padlo oddílů 24.28; naverbováno scout 2.3, bow 7.2, horse 11.4, spear 5.4
+   za zápas: odříznutí 12.89+5.65z, obléhání 15.85+7.34z, dobytí 6.12+2.52z, přepadených osadníků 1.06, přepady 0.91, utopených 1.71; 5.6 s na zápas
+neutoci: 126 zápasů, výhry 9:117, délka 9.6/14/14 {"time":92,"land":34}
+   >>> první má na konci o -15.14 ± 1 % země víc; slabých míst na hráče 1.73; do minuty po dobytí slabého místa 19× soupeř −7.33 %, dobyvatel +3.02 %; obyčejné osady 365× soupeř −-1.17 %, dobyvatel +4.88 %
+   střet 163s, dotek 280s, plno 500s (126), bojuje se 0.39, ticho 58s, oddílů 7.07
+   země 3/5/8/11 min 15.8/24.62/35.45/43.13, vedoucí vyhraje ve 3.: 67% z 30, 5.: 81% z 68, 8.: 96% z 91, 10.: 96% z 105; vítěz ztrácel nejvíc 2.1 (max 11.2) %, změn vedení 1.48, zlom 0.33
+   na hráče: založeno 23.83, dobyto 1.8, přidáno 5.02, zpustlo 5.4, hradeb 1.5, nálezů 10.16, padlo oddílů 23.76; naverbováno scout 2.4, bow 7.1, horse 11.4, spear 4.8
+   za zápas: odříznutí 7.26+2.63z, obléhání 8.9+3.94z, dobytí 2.56+1.05z, přepadených osadníků 1.19, přepady 1.13, utopených 1.27; 5.04 s na zápas
+klidnybezny: 126 zápasů, výhry 20:106, délka 9.5/14/14 {"land":37,"time":89}
+   >>> první má na konci o -15.33 ± 1.2 % země víc; slabých míst na hráče 1.87; do minuty po dobytí slabého místa 78× soupeř −5.77 %, dobyvatel +3.85 %; obyčejné osady 779× soupeř −-1.23 %, dobyvatel +3.9 %
+   střet 164s, dotek 295s, plno 510s (125), bojuje se 0.37, ticho 72s, oddílů 6.92
+   země 3/5/8/11 min 15.72/24.52/34.83/41.4, vedoucí vyhraje ve 3.: 78% z 27, 5.: 86% z 69, 8.: 82% z 91, 10.: 88% z 105; vítěz ztrácel nejvíc 2.5 (max 17.1) %, změn vedení 1.89, zlom 0.42
+   na hráče: založeno 23.09, dobyto 3.97, přidáno 7.07, zpustlo 7.45, hradeb 0.79, nálezů 10.13, padlo oddílů 21.84; naverbováno scout 2.3, bow 6.1, spear 4.7, horse 10.5
+   za zápas: odříznutí 11.78+4.6z, obléhání 13.86+6.27z, dobytí 5.75+2.2z, přepadených osadníků 1.02, přepady 1.23, utopených 1.33; 5.27 s na zápas
+beznytvrdy: 126 zápasů, výhry 41:85, délka 11/14/14 {"time":96,"land":30}
+   >>> první má na konci o -6.46 ± 1.6 % země víc; slabých míst na hráče 1.97; do minuty po dobytí slabého místa 109× soupeř −3.31 %, dobyvatel +3.89 %; obyčejné osady 1020× soupeř −-0.96 %, dobyvatel +3.53 %
+   střet 153s, dotek 275s, plno 505s (126), bojuje se 0.4, ticho 56s, oddílů 6.86
+   země 3/5/8/11 min 15.85/24.84/34.92/41.24, vedoucí vyhraje ve 3.: 56% z 16, 5.: 59% z 56, 8.: 76% z 88, 10.: 81% z 103; vítěz ztrácel nejvíc 3.8 (max 27.9) %, změn vedení 2.38, zlom 0.51
+   na hráče: založeno 24.12, dobyto 5.24, přidáno 7.62, zpustlo 8.13, hradeb 2.54, nálezů 10.23, padlo oddílů 23.93; naverbováno scout 2.2, bow 7.3, horse 11.2, spear 5.5
+   za zápas: odříznutí 15.48+5.9z, obléhání 17.71+7.9z, dobytí 7.55+2.94z, přepadených osadníků 1.26, přepady 1.13, utopených 1.5; 5.19 s na zápas
+jedenutok: 126 zápasů, výhry 35:91, délka 11/14/14 {"land":25,"time":101}
+   >>> první má na konci o -8.33 ± 1.3 % země víc; slabých míst na hráče 1.9; do minuty po dobytí slabého místa 86× soupeř −4.29 %, dobyvatel +3.59 %; obyčejné osady 716× soupeř −-1.39 %, dobyvatel +3.91 %
+   střet 159s, dotek 290s, plno 505s (125), bojuje se 0.39, ticho 60s, oddílů 6.9
+   země 3/5/8/11 min 15.82/24.56/34.81/42, vedoucí vyhraje ve 3.: 61% z 31, 5.: 69% z 62, 8.: 78% z 94, 10.: 85% z 98; vítěz ztrácel nejvíc 3.3 (max 20.1) %, změn vedení 2.13, zlom 0.48
+   na hráče: založeno 24.31, dobyto 3.75, přidáno 7.35, zpustlo 7.79, hradeb 2.28, nálezů 10.25, padlo oddílů 24.23; naverbováno scout 2.3, bow 7.2, horse 11.4, spear 5.3
+   za zápas: odříznutí 11.17+5.28z, obléhání 14.66+6.59z, dobytí 5.34+2.15z, přepadených osadníků 1.21, přepady 1.04, utopených 1.4; 4.76 s na zápas
+
+PŘED POSLEDNÍMI DROBNÝMI ÚPRAVAMI: bez odřezávání a bez zimy (mapy 901-942), čtyři hráči (901-928), tři útoky proti dvěma (501-542), lačnější osidlování a opatrnější útoky (401-442), jednodušší výběr cíle (301-342)
+ac_vse: 42 zápasů, výhry 22:20, délka 11.6/14/14 {"time":29,"land":13}
+   >>> první má na konci o -0.32 ± 3 % země víc; slabých míst na hráče 2.01; do minuty po dobytí slabého místa 41× soupeř −3.57 %, dobyvatel +1.25 %; obyčejné osady 373× soupeř −-1.19 %, dobyvatel +3.5 %
+   střet 152s, dotek 265s, plno 535s (42), bojuje se 0.41, ticho 56s, oddílů 6.86
+   země 3/5/8/11 min 15.63/23.75/33.66/40.2, vedoucí vyhraje ve 3.: 75% z 8, 5.: 72% z 18, 8.: 79% z 29, 10.: 83% z 35; vítěz ztrácel nejvíc 3.2 (max 17.3) %, změn vedení 2.38, zlom 0.52
+   na hráče: založeno 23.7, dobyto 5.62, přidáno 7.79, zpustlo 8.19, hradeb 2.3, nálezů 10.19, padlo oddílů 24.25; naverbováno scout 2.2, bow 7.3, spear 5.5, horse 11.2
+   za zápas: odříznutí 13.71+6.24z, obléhání 18.67+8.31z, dobytí 7.64+3.6z, přepadených osadníků 1.26, přepady 1.07, utopených 3.02; 4.41 s na zápas
+ac_bezodriznuti: 42 zápasů, výhry 23:19, délka 11.3/14/14 {"time":31,"land":11}
+   >>> první má na konci o 2.06 ± 3.3 % země víc; slabých míst na hráče 1.84; do minuty po dobytí slabého místa 32× soupeř −7 %, dobyvatel +4.5 %; obyčejné osady 454× soupeř −-0.87 %, dobyvatel +3.36 %
+   střet 152s, dotek 255s, plno 525s (42), bojuje se 0.4, ticho 56s, oddílů 6.86
+   země 3/5/8/11 min 15.63/23.78/33.86/40.36, vedoucí vyhraje ve 3.: 75% z 8, 5.: 81% z 21, 8.: 83% z 29, 10.: 88% z 32; vítěz ztrácel nejvíc 3 (max 18.7) %, změn vedení 2.26, zlom 0.43
+   na hráče: založeno 23.31, dobyto 6.86, přidáno 0, zpustlo 0, hradeb 2.74, nálezů 10.17, padlo oddílů 23.85; naverbováno scout 2.1, bow 7.4, spear 5.5, horse 11.0
+   za zápas: odříznutí 15.88+6.26z, obléhání 20.74+8.07z, dobytí 9.9+3.81z, přepadených osadníků 1.19, přepady 0.86, utopených 3.19; 4.21 s na zápas
+ac_bezzimy: 42 zápasů, výhry 23:19, délka 10.2/10.7/10.7 {"time":41,"land":1}
+   >>> první má na konci o 0.84 ± 1.9 % země víc; slabých míst na hráče 2.04; do minuty po dobytí slabého místa 17× soupeř −2.52 %, dobyvatel +4.67 %; obyčejné osady 192× soupeř −-1.43 %, dobyvatel +3.94 %
+   střet 148s, dotek 265s, plno 503s (38), bojuje se 0.36, ticho 42s, oddílů 6.89
+   země 3/5/8/11 min 17.02/24.95/35.5/-, vedoucí vyhraje ve 3.: 50% z 12, 5.: 55% z 22, 8.: 66% z 29, 10.: 92% z 26; vítěz ztrácel nejvíc 3.5 (max 16.7) %, změn vedení 2.71, zlom 0.62
+   na hráče: založeno 20.64, dobyto 3.14, přidáno 3.06, zpustlo 3.24, hradeb 1.44, nálezů 9.45, padlo oddílů 16.93; naverbováno scout 1.9, bow 5.5, spear 3.9, horse 7.8
+   za zápas: odříznutí 11.67+0.05z, obléhání 16.6+0z, dobytí 6.29+0z, přepadených osadníků 0.98, přepady 1.31, utopených 0.17; 3.52 s na zápas
+ad_ctyri: 28 zápasů, výhry 6:7:9:6, délka 14/14/14 {"time":28}
+   >>> první má na konci o -9.85 ± 2.3 % země víc; slabých míst na hráče 0.76; do minuty po dobytí slabého místa 40× soupeř −4.35 %, dobyvatel +1.43 %; obyčejné osady 713× soupeř −0.64 %, dobyvatel +2.6 %
+   střet 51s, dotek 95s, plno 278s (28), bojuje se 0.62, ticho 32s, oddílů 4.98
+   země 3/5/8/11 min 13.29/20.03/23.23/23.68, vedoucí vyhraje ve 3.: 100% z 1, 5.: 50% z 8, 8.: 68% z 19, 10.: 88% z 17; vítěz ztrácel nejvíc 4.8 (max 19.8) %, změn vedení 2.36, zlom 0.5
+   na hráče: založeno 13.87, dobyto 7.11, přidáno 5.04, zpustlo 5.25, hradeb 1.7, nálezů 5.19, padlo oddílů 25.24; naverbováno scout 3.8, bow 9.3, horse 7.4, spear 5.4
+   za zápas: odříznutí 39.82+12.79z, obléhání 47.21+19.36z, dobytí 21.21+7.21z, přepadených osadníků 3.07, přepady 3.11, utopených 4.39; 6.49 s na zápas
+x_tri: 42 zápasů, výhry 26:16, délka 11.8/14/14 {"time":34,"land":8}
+   >>> první má na konci o 4.13 ± 3.1 % země víc; slabých míst na hráče 2.08; do minuty po dobytí slabého místa 44× soupeř −3.43 %, dobyvatel +3.98 %; obyčejné osady 337× soupeř −-1.47 %, dobyvatel +3.47 %
+   střet 147s, dotek 280s, plno 513s (41), bojuje se 0.41, ticho 58s, oddílů 6.75
+   země 3/5/8/11 min 15.89/24.64/34.22/40.23, vedoucí vyhraje ve 3.: 83% z 6, 5.: 71% z 17, 8.: 79% z 29, 10.: 82% z 34; vítěz ztrácel nejvíc 2.8 (max 19.1) %, změn vedení 2.29, zlom 0.44
+   na hráče: založeno 24.36, dobyto 5.14, přidáno 9.51, zpustlo 10.07, hradeb 2.7, nálezů 10.14, padlo oddílů 24.4; naverbováno scout 2.0, bow 7.8, horse 10.9, spear 5.5
+   za zápas: odříznutí 13.98+6.31z, obléhání 17.38+8.26z, dobytí 7.4+2.88z, přepadených osadníků 1.31, přepady 1.12, utopených 3.21; 4.91 s na zápas
+u_osidluje: 42 zápasů, výhry 16:26, délka 11.3/14/14 {"time":38,"land":4}
+   >>> první má na konci o -1.51 ± 1.7 % země víc; slabých míst na hráče 1.96; do minuty po dobytí slabého místa 11× soupeř −2.9 %, dobyvatel +3.51 %; obyčejné osady 241× soupeř −-1.26 %, dobyvatel +3.39 %
+   střet 135s, dotek 305s, plno 492s (42), bojuje se 0.4, ticho 62s, oddílů 7.08
+   země 3/5/8/11 min 15.95/25.18/36.6/44.05, vedoucí vyhraje ve 3.: 67% z 6, 5.: 47% z 19, 8.: 80% z 20, 10.: 82% z 28; vítěz ztrácel nejvíc 3.5 (max 11.9) %, změn vedení 2.67, zlom 0.58
+   na hráče: založeno 24.42, dobyto 3.43, přidáno 4.24, zpustlo 4.51, hradeb 0, nálezů 10.23, padlo oddílů 24.49; naverbováno scout 2.6, bow 5.7, horse 11.9, spear 6.0
+   za zápas: odříznutí 10.02+3.98z, obléhání 12.93+5.9z, dobytí 5+1.86z, přepadených osadníků 0.9, přepady 1.24, utopených 3.67; 5.39 s na zápas
+u_opatrny: 42 zápasů, výhry 21:21, délka 11.7/14/14 {"time":40,"land":2}
+   >>> první má na konci o 0.59 ± 2.2 % země víc; slabých míst na hráče 1.91; do minuty po dobytí slabého místa 13× soupeř −4.75 %, dobyvatel +3.28 %; obyčejné osady 296× soupeř −-1.3 %, dobyvatel +3.32 %
+   střet 144s, dotek 270s, plno 493s (42), bojuje se 0.4, ticho 65s, oddílů 7.09
+   země 3/5/8/11 min 15.57/24.81/35.85/43.77, vedoucí vyhraje ve 3.: 86% z 7, 5.: 65% z 17, 8.: 86% z 28, 10.: 90% z 31; vítěz ztrácel nejvíc 2.7 (max 12.4) %, změn vedení 2.24, zlom 0.45
+   na hráče: založeno 24.08, dobyto 4.18, přidáno 6.17, zpustlo 6.33, hradeb 0, nálezů 10.32, padlo oddílů 24.49; naverbováno scout 2.4, bow 5.5, spear 6.3, horse 12.0
+   za zápas: odříznutí 11.12+4.95z, obléhání 12.95+5.71z, dobytí 6.02+2.33z, přepadených osadníků 0.81, přepady 1.43, utopených 3.52; 6.46 s na zápas
+r_blizko: 42 zápasů, výhry 17:25, délka 12.5/14/14 {"time":40,"land":2}
+   >>> první má na konci o -2.21 ± 2.2 % země víc; slabých míst na hráče 2.45; do minuty po dobytí slabého místa 23× soupeř −6.41 %, dobyvatel +2 %; obyčejné osady 148× soupeř −-1.68 %, dobyvatel +3.98 %
+   střet 155s, dotek 285s, plno 493s (42), bojuje se 0.42, ticho 59s, oddílů 6.95
+   země 3/5/8/11 min 15.98/25.48/36.65/42.86, vedoucí vyhraje ve 3.: 33% z 6, 5.: 44% z 16, 8.: 75% z 24, 10.: 91% z 33; vítěz ztrácel nejvíc 3.6 (max 16.3) %, změn vedení 2.21, zlom 0.5
+   na hráče: založeno 24.17, dobyto 2.4, přidáno 6.52, zpustlo 7.12, hradeb 0, nálezů 10.25, padlo oddílů 25.19; naverbováno scout 2.3, bow 5.8, horse 11.8, spear 7.0
+   za zápas: odříznutí 9.81+5.1z, obléhání 10.29+5.5z, dobytí 3.33+1.48z, přepadených osadníků 0.79, přepady 0.67, utopených 3.29; 5.42 s na zápas
+r_slabe: 42 zápasů, výhry 19:23, délka 12.5/14/14 {"time":39,"land":3}
+   >>> první má na konci o -1.9 ± 2.3 % země víc; slabých míst na hráče 2.46; do minuty po dobytí slabého místa 30× soupeř −6.85 %, dobyvatel +1.72 %; obyčejné osady 146× soupeř −-1.3 %, dobyvatel +3.92 %
+   střet 155s, dotek 285s, plno 491s (42), bojuje se 0.41, ticho 63s, oddílů 6.99
+   země 3/5/8/11 min 15.98/25.45/36.56/42.7, vedoucí vyhraje ve 3.: 33% z 6, 5.: 33% z 15, 8.: 79% z 24, 10.: 82% z 34; vítěz ztrácel nejvíc 3.7 (max 15.3) %, změn vedení 2.36, zlom 0.51
+   na hráče: založeno 24.07, dobyto 2.5, přidáno 6.8, zpustlo 7.48, hradeb 0, nálezů 10.26, padlo oddílů 25.21; naverbováno scout 2.3, bow 5.9, horse 11.9, spear 6.9
+   za zápas: odříznutí 11.14+4.64z, obléhání 10.29+5.62z, dobytí 3.38+1.62z, přepadených osadníků 0.76, přepady 0.64, utopených 2.98; 5.3 s na zápas
+r_trochu: 42 zápasů, výhry 15:27, délka 12.5/14/14 {"time":39,"land":3}
+   >>> první má na konci o -3.7 ± 2.2 % země víc; slabých míst na hráče 2.49; do minuty po dobytí slabého místa 30× soupeř −6.63 %, dobyvatel +1.63 %; obyčejné osady 150× soupeř −-1.39 %, dobyvatel +3.79 %
+   střet 155s, dotek 285s, plno 493s (42), bojuje se 0.42, ticho 63s, oddílů 6.94
+   země 3/5/8/11 min 15.98/25.45/36.73/42.96, vedoucí vyhraje ve 3.: 50% z 6, 5.: 47% z 15, 8.: 68% z 25, 10.: 85% z 33; vítěz ztrácel nejvíc 3.6 (max 16.3) %, změn vedení 2.33, zlom 0.5
+   na hráče: založeno 24.21, dobyto 2.48, přidáno 6.79, zpustlo 7.46, hradeb 0, nálezů 10.2, padlo oddílů 25.46; naverbováno scout 2.3, bow 5.9, horse 11.8, spear 7.0
+   za zápas: odříznutí 11.4+4.67z, obléhání 10.52+5.71z, dobytí 3.48+1.48z, přepadených osadníků 0.69, přepady 0.67, utopených 3.1; 5.07 s na zápas
